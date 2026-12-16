@@ -9,6 +9,7 @@ set +a
 
 SHOP=${SHOP_URL:-http://127.0.0.1:8000}
 LOGIN=${LOGIN_URL:-http://localhost:8180/realms/shop/protocol/openid-connect/token}
+MAILBOX=${MAILBOX_URL:-http://127.0.0.1:8025}
 SKU="SMOKE-$(date +%s)"
 BODY=$(mktemp)
 trap 'rm -f "$BODY"' EXIT
@@ -33,15 +34,29 @@ expect_body() {
   fi
 }
 
-# Inventory decides a moment later, so we look again until the order is no longer pending.
-expect_order_to_become() {
-  for _ in {1..50}; do
-    curl -sS -o "$BODY" "$SHOP/api/v1/orders/$order" -H "Authorization: Bearer $TOKEN"
-    grep -qF '"status":"PENDING"' "$BODY" || break
+# Messages need a moment, so we look again until the answer contains the text.
+expect_soon() {
+  local url=$1 text=$2
+  for _ in {1..100}; do
+    curl -sS -o "$BODY" "$url" ${TOKEN:+-H "Authorization: Bearer $TOKEN"}
+    if grep -qF "$text" "$BODY"; then
+      printf 'ok    %s soon has %s\n' "$url" "$text"
+      return
+    fi
     sleep 0.2
   done
-  expect_body "\"status\":\"$1\""
-  printf 'ok    the order becomes %s\n' "$1"
+  expect_body "$text"
+}
+
+place_order() {
+  KEY="smoke-$SKU-$1"
+  expect 202 POST "$SHOP/api/v1/orders" "$(order_for "$2")"
+  order=$(sed -E 's/^\{"id":"([^"]+)".*/\1/' "$BODY")
+  KEY=
+}
+
+order_for() {
+  printf '{"expectedTotal": {"amount": 49.00, "currency": "USD"}, "paymentMethod": "%s"}' "$1"
 }
 
 log_in() {
@@ -93,24 +108,39 @@ expect 404 PUT "$SHOP/api/v1/cart/items/00000000-0000-0000-0000-000000000000" '{
 expect 200 GET "$SHOP/api/v1/cart"
 expect_body '"totals":[{"amount":49.00,"currency":"USD"}]'
 
-echo "Order and Inventory"
+echo "Stock and wrong orders"
 expect 403 PUT "$SHOP/api/v1/stock/$id" '{"onHand": 3}'
 TOKEN=$admin
 expect 200 PUT "$SHOP/api/v1/stock/$id" '{"onHand": 3}'
 TOKEN=$customer
-KEY="smoke-$SKU-first"
-expect 409 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 48.00, "currency": "USD"}}'
-expect 202 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 49.00, "currency": "USD"}}'
-order=$(sed -E 's/^\{"id":"([^"]+)".*/\1/' "$BODY")
-expect_order_to_become STOCK_RESERVED
-expect 202 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 49.00, "currency": "USD"}}'
-expect_body "\"id\":\"$order\""
-KEY="smoke-$SKU-second"
-expect 202 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 49.00, "currency": "USD"}}'
-order=$(sed -E 's/^\{"id":"([^"]+)".*/\1/' "$BODY")
-KEY=
-expect_order_to_become CANCELLED
-expect_body '"cancelReason":"OUT_OF_STOCK"'
+KEY="smoke-$SKU-wrong"
+expect 409 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 48.00, "currency": "USD"}, "paymentMethod": "pm_card_visa"}'
+expect 400 POST "$SHOP/api/v1/orders" "$(order_for 4242424242424242)"
+
+echo "A refused card gives the stock back and keeps the cart"
+place_order refused pm_card_visa_chargeDeclined
+expect_soon "$SHOP/api/v1/orders/$order" '"status":"CANCELLED","cancelReason":"PAYMENT_REFUSED"'
+expect_soon "$MAILBOX/api/v1/search?query=$order" '"Subject":"Your order is cancelled"'
+expect 200 GET "$SHOP/api/v1/cart/items"
+expect_body '"quantity":2'
+TOKEN=$admin
+expect 200 GET "$SHOP/api/v1/stock/$id"
+expect_body '"reserved":0,"free":3'
+
+echo "A card that works pays for the order and takes the items out of the cart"
+TOKEN=$customer
+place_order paid pm_card_visa
+first=$order
+place_order paid pm_card_visa
+[[ $order == "$first" ]] || { echo "FAIL  the same key made a second order"; exit 1; }
+expect_soon "$SHOP/api/v1/orders/$order" '"status":"CONFIRMED"'
+expect_soon "$SHOP/api/v1/cart/items" '[]'
+expect_soon "$MAILBOX/api/v1/search?query=$order" '"Subject":"Your order is confirmed"'
+
+echo "Too little stock cancels the order without a payment"
+expect 204 PUT "$SHOP/api/v1/cart/items/$id" '{"quantity": 2}'
+place_order too-late pm_card_visa
+expect_soon "$SHOP/api/v1/orders/$order" '"status":"CANCELLED","cancelReason":"OUT_OF_STOCK"'
 expect 200 GET "$SHOP/api/v1/orders?size=2"
 TOKEN=$admin
 expect 200 GET "$SHOP/api/v1/stock/$id"
