@@ -1,0 +1,7 @@
+*
+!.mvn
+!mvnw
+!pom.xml
+!config
+!services
+**/target
