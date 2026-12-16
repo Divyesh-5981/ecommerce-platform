@@ -5,17 +5,20 @@ import java.util.List;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.support.LoggingProducerListener;
+import org.springframework.kafka.support.ProducerListener;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.util.backoff.FixedBackOff;
 import tools.jackson.databind.json.JsonMapper;
 
-@AutoConfiguration
+@AutoConfiguration(before = KafkaAutoConfiguration.class)
 @EnableConfigurationProperties(MessagingProperties.class)
 @EnableScheduling
 public class MessagingAutoConfiguration {
@@ -31,6 +34,14 @@ public class MessagingAutoConfiguration {
   @Bean
   KafkaStart kafkaStart(KafkaAdmin admin, KafkaListenerEndpointRegistry listeners) {
     return new KafkaStart(admin, listeners);
+  }
+
+  /** By default, the log shows the message when sending fails. Ours can hold an email address. */
+  @Bean
+  ProducerListener<Object, Object> failedSendsWithoutTheirContent() {
+    var log = new LoggingProducerListener<>();
+    log.setIncludeContents(false);
+    return log;
   }
 
   /**
