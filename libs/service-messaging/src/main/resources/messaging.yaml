@@ -26,3 +26,8 @@ spring:
 messaging:
   send-interval: 200ms
   retry-delay: 1s
+
+logging:
+  level:
+    # Prints all its settings at every start.
+    org.apache.kafka: warn
