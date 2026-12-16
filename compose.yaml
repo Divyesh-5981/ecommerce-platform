@@ -1,5 +1,30 @@
 name: ecommerce
 
+x-java-service: &java-service
+  restart: unless-stopped
+  volumes:
+    - ./docker/check-readiness.sh:/check-readiness.sh:ro
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 512m
+
+x-readiness: &readiness
+  interval: 5s
+  timeout: 3s
+  start_period: 30s
+  retries: 10
+
+x-redis-health: &redis-health
+  test: ["CMD", "redis-cli", "ping"]
+  interval: 3s
+  timeout: 3s
+  retries: 20
+
 services:
   postgres:
     image: postgres:18.7-alpine
@@ -19,37 +44,66 @@ services:
       timeout: 3s
       retries: 20
 
+  catalog-cache:
+    image: redis:8.12.2-alpine
+    restart: unless-stopped
+    # A cache may lose everything: nothing is saved, and old entries make room for new ones.
+    command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck: *redis-health
+
+  cart-store:
+    image: redis:8.12.2-alpine
+    restart: unless-stopped
+    # Carts must survive: changes are saved to disk, and a full server refuses writes.
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - cart-data:/data
+    healthcheck: *redis-health
+
   catalog-service:
+    <<: *java-service
     build:
       context: .
       dockerfile: docker/java-service.Dockerfile
       args:
         SERVICE: catalog-service
-    restart: unless-stopped
     environment:
       CATALOG_DB_URL: jdbc:postgresql://postgres:5432/catalog
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      CATALOG_CACHE_HOST: catalog-cache
     ports:
       - "127.0.0.1:8081:8081"
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
+      <<: *readiness
       test: ["CMD", "bash", "/check-readiness.sh", "8081"]
-      interval: 5s
-      timeout: 3s
-      start_period: 30s
-      retries: 10
-    volumes:
-      - ./docker/check-readiness.sh:/check-readiness.sh:ro
-    read_only: true
-    tmpfs:
-      - /tmp
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    mem_limit: 512m
+
+  cart-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: docker/java-service.Dockerfile
+      args:
+        SERVICE: cart-service
+    environment:
+      CART_REDIS_HOST: cart-store
+      CART_REDIS_PORT: 6379
+      CATALOG_URL: http://catalog-service:8081
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      cart-store:
+        condition: service_healthy
+    healthcheck:
+      <<: *readiness
+      test: ["CMD", "bash", "/check-readiness.sh", "8082"]
 
 volumes:
   postgres-data:
+  cart-data:
