@@ -1,0 +1,62 @@
+package io.github.divyesh5981.order.order;
+
+import io.github.divyesh5981.support.security.CustomerId;
+import io.github.divyesh5981.support.web.PageResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import java.net.URI;
+import java.util.UUID;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(path = "/api/{version}/orders", version = "v1")
+class OrderController {
+
+  private final OrderPlacement placement;
+  private final OrderService orders;
+
+  OrderController(OrderPlacement placement, OrderService orders) {
+    this.placement = placement;
+    this.orders = orders;
+  }
+
+  /** Accepted and not created, because Inventory has not decided yet. */
+  @PostMapping
+  ResponseEntity<OrderResponse> place(
+      CustomerId customer,
+      @RequestHeader("Idempotency-Key")
+          @Pattern(
+              regexp = "[A-Za-z0-9_-]{16,100}",
+              message = "must be 16 to 100 letters, digits, hyphens or underscores")
+          String key,
+      @Valid @RequestBody PlaceOrderRequest request,
+      HttpServletRequest http) {
+    OrderResponse order = placement.place(customer, key, request.expectedTotal());
+    URI location = URI.create(http.getRequestURI() + "/" + order.id());
+    return ResponseEntity.accepted().location(location).body(order);
+  }
+
+  @GetMapping
+  PageResponse<OrderSummary> list(
+      CustomerId customer,
+      @RequestParam(defaultValue = "0") @Min(0) @Max(1_000) int page,
+      @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    return orders.list(customer, page, size);
+  }
+
+  @GetMapping("/{id}")
+  OrderResponse find(CustomerId customer, @PathVariable UUID id) {
+    return orders.find(customer, id);
+  }
+}

@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: order-service
+  config:
+    import: classpath:token-checks.yaml,classpath:messaging.yaml
+  datasource:
+    url: ${ORDERS_DB_URL:jdbc:postgresql://localhost:5432/orders}
+    username: ${ORDERS_DB_USERNAME:orders}
+    password: ${ORDERS_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 3000 # milliseconds
+  transaction:
+    default-timeout: 5s
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  http:
+    serviceclient:
+      # One slow service may cost two tries. Both together must stay below the gateway's limit.
+      cart:
+        base-url: ${CART_URL:http://localhost:8082}
+        connect-timeout: 300ms
+        read-timeout: 800ms
+      catalog:
+        base-url: ${CATALOG_URL:http://localhost:8081}
+        connect-timeout: 300ms
+        read-timeout: 800ms
+
+server:
+  port: 8084
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
