@@ -30,6 +30,10 @@ When the same correction comes up twice, it moves up this list.
 | Messages about one thing never overtake each other | `OutboxSenderIT` | 4.5 |
 | Unknown is never treated as a failed payment | `NoClearAnswerIT` | 5.3 |
 | An order only moves along the planned states | `OrderSagaIT` | 5.4 |
+| One order stays one trace, also over the outbox and the payment job | `MessagingIT`, `TakePaymentIT`, `scripts/check-monitoring.sh` | 6.2 |
+| A stranger cannot choose our trace ids | `GatewayIT` | 6.2 |
+| Metrics cannot be read on the public port | `HealthIT`, `GatewayIT` | 6.1 |
+| Every alert fires when it should, and only then | `scripts/test-alerts.sh` in the pipeline | 6.4 |
 | Containers do not run as root | The pipeline inspects the built image | 1.11 |
 | No secrets in git | `.env` is ignored, and the pipeline scans for secrets | 1.11 |
 
@@ -43,6 +47,7 @@ When the same correction comes up twice, it moves up this list.
 | We add a tool only for a problem we can name | A decision record |
 | Comments explain why | If a comment gives an order, such as "never call this", it becomes a check instead |
 | Claims in documents have a source or a test | A link, a date, or the name of the test |
+| An alert needs an action, and a metric has no ids as labels | Each alert has a `first_step`. Labels have few values |
 | Shortcuts are marked `LEARNING SHORTCUT` | We search for them before each phase ends |
 
 ## Test the failures that cost money

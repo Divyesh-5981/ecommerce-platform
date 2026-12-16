@@ -59,7 +59,7 @@ The topics for payments and emails are in [Payment and Notification](payment-and
 | The message cannot be read | Straight to `<name>-dlt` | It will not become readable |
 | Anything else | Three more tries, then move it to the topic `<name>-dlt` | One broken message must not block all others |
 
-A **dead letter topic** is the shelf for letters nobody can deliver. Someone must look at it, so Phase 6 adds an alert.
+A **dead letter topic** is the shelf for letters nobody can deliver. Someone must look at it, so the alert `MessageSetAside` sends an email.
 
 ## When Kafka is away
 

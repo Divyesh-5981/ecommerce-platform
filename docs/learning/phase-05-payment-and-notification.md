@@ -108,7 +108,7 @@ We also removed 25 protections from the code, one at a time. The tests noticed 2
 ## Known limits
 
 - Order the same product twice within seconds, emptying the cart in between, and the second cart loses it. [Details](../architecture/payment-and-notification.md#cart-after-the-purchase).
-- `NEEDS_REVIEW` only writes an error to the log. Phase 6 turns it into an alert.
+- `NEEDS_REVIEW` only writes an error to the log. Since Phase 6, it is also an alert.
 - There is no refund and no way to cancel an order yourself.
 - The email address stays in Kafka for seven days.
 - The provider and the mailbox are stand-ins. Real ones behave in ways we have not seen.

@@ -14,7 +14,7 @@
 
 **Why:** each tool does one job, and all of them are common in job descriptions. OTLP is a standard, so we can replace Tempo without touching the code.
 
-**What it costs us:** six more containers with about 1 GB of memory.
+**What it costs us:** six more containers. Together they need about 1 GB when little happens, and up to 2 GB under load.
 
 **Versions, checked 16 December 2026:** Prometheus 3.17.0, Alertmanager 0.35.1, Grafana 13.4.0, Tempo 3.1.2, Loki 3.7.11, Alloy 1.23.0.
 

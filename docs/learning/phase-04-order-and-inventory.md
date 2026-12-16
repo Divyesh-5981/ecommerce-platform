@@ -103,6 +103,6 @@ We also removed 21 protections from the code, one at a time. Four removals went 
 
 - The cart is not emptied, because the order is not paid yet. Phase 5 does it. Until then, a new key means a second order.
 - Reserved stock is never released. This is also Phase 5.
-- Nobody is told about a message in a dead letter topic. Phase 6 adds an alert.
+- Nobody was told about a message in a dead letter topic. Since Phase 6, an alert does.
 - The sender waits for Kafka after each message. That is simple and keeps the order, but it limits the speed.
 - `PUT /stock` accepts any product id. Inventory does not ask Catalog whether the product exists.

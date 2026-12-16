@@ -77,14 +77,17 @@ An alert means that a person must do something. Everything else is a dashboard.
 | Alert | When | First thing to do |
 |---|---|---|
 | `ServiceDown` | A service does not answer for 1 minute | Look at its last log lines |
+| `DatabaseIsGone` | A service has no database connection for 1 minute. The numbers about orders, payments and messages are then missing too | Check Postgres |
 | `OrdersAreStuck` | An order is undecided for 5 minutes | Open its trace and see where it stops |
 | `MessagesAreNotSent` | A message waits in an outbox for 2 minutes | Check Kafka |
 | `MessageSetAside` | A message went to a dead letter topic | Read the error in the log, fix it, send the message again |
 | `PaymentNeedsReview` | A payment has no clear answer after 20 hours | Compare it with the records of the provider |
-| `ManyErrors` | More than 5% of requests fail with 5xx for 5 minutes | See which service the errors come from |
+| `ManyErrors` | More than 5% of requests, and more than 5 requests, fail with 5xx for 5 minutes | See which service the errors come from |
 | `SlowAnswers` | 5% of requests take longer than 1 second for 5 minutes | Open a slow trace |
 
-The rules are in `docker/monitoring/alerts.yaml`. They have tests, and the pipeline runs them.
+The rules are in `docker/monitoring/prometheus/alerts.yaml`. They have tests in `alerts-test.yaml`, and the pipeline runs them with `scripts/test-alerts.sh`.
+
+After the smoke test, `scripts/check-monitoring.sh` follows a paid order from its log line to its trace.
 
 **Known limit:** if Prometheus or Alertmanager is down, nobody is told. Production sends a regular "I am alive" signal to a service outside, which calls when the signal stops.
 
@@ -96,6 +99,7 @@ Metrics and health details are on a second port, such as 9084 for Order. The gat
 
 - In containers, each log line is JSON, so Loki can search by field. On your machine, it stays plain text.
 - Each line of a request has its `traceId`. An unexpected error also gives the `traceId` to the client. With this one value, support finds everything.
+- A duplicate that we expect and answer with 409 writes no line. Only what we did not expect is a warning.
 - We never log tokens, card references, email addresses or message contents.
 
 ## Addresses
