@@ -13,6 +13,11 @@ x-java-service: &java-service
     - no-new-privileges:true
   mem_limit: 512m
 
+# Tokens name the public address of Keycloak. Inside the network its keys are at another one.
+x-token-checks: &token-checks
+  TOKEN_ISSUER: http://localhost:8180/realms/shop
+  TOKEN_KEYS_URL: http://keycloak:8080/realms/shop/protocol/openid-connect/certs
+
 x-readiness: &readiness
   interval: 5s
   timeout: 3s
@@ -99,11 +104,10 @@ services:
       args:
         SERVICE: catalog-service
     environment:
+      <<: *token-checks
       CATALOG_DB_URL: jdbc:postgresql://postgres:5432/catalog
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
       CATALOG_CACHE_HOST: catalog-cache
-    ports:
-      - "127.0.0.1:8081:8081"
     depends_on:
       postgres:
         condition: service_healthy
@@ -119,17 +123,33 @@ services:
       args:
         SERVICE: cart-service
     environment:
+      <<: *token-checks
       CART_REDIS_HOST: cart-store
       CART_REDIS_PORT: 6379
       CATALOG_URL: http://catalog-service:8081
-    ports:
-      - "127.0.0.1:8082:8082"
     depends_on:
       cart-store:
         condition: service_healthy
     healthcheck:
       <<: *readiness
       test: ["CMD", "bash", "/check-readiness.sh", "8082"]
+
+  api-gateway:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: docker/java-service.Dockerfile
+      args:
+        SERVICE: api-gateway
+    environment:
+      <<: *token-checks
+      CATALOG_URL: http://catalog-service:8081
+      CART_URL: http://cart-service:8082
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      <<: *readiness
+      test: ["CMD", "bash", "/check-readiness.sh", "8000"]
 
 volumes:
   postgres-data:
