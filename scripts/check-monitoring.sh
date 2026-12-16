@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run it after smoke-test.sh. Follows a paid order from a log line to its trace, and checks that
+# Run it right after smoke-test.sh. Follows a paid order from a log line to its trace, and checks that
 # Prometheus gets the numbers of every service.
 set -euo pipefail
 
@@ -29,7 +29,7 @@ all_services_answer() {
 
 finds_a_paid_order_in_the_logs() {
   trace=$(curl -sS --get "$LOKI/loki/api/v1/query_range" --data-urlencode 'query={service="order-service"} |= "is CONFIRMED"' \
-    --data-urlencode limit=1 | grep -oE 'traceId[^0-9a-f]+[0-9a-f]{32}' | grep -oE '[0-9a-f]{32}$') || return 1
+    --data-urlencode since=3m --data-urlencode limit=1 | grep -oE 'traceId[^0-9a-f]+[0-9a-f]{32}' | grep -oE '[0-9a-f]{32}$') || return 1
 }
 
 trace_has_every_service() {
