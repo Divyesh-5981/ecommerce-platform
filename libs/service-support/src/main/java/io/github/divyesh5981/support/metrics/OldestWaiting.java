@@ -24,7 +24,10 @@ public final class OldestWaiting {
             .register(registry);
   }
 
+  /** The database wrote the start with its own clock, which can be slightly ahead of ours. */
   private static double secondsSince(Optional<Instant> start) {
-    return start.map(time -> Duration.between(time, Instant.now()).toMillis() / 1000.0).orElse(0.0);
+    return start
+        .map(time -> Math.max(0, Duration.between(time, Instant.now()).toMillis()) / 1000.0)
+        .orElse(0.0);
   }
 }
