@@ -1,5 +1,6 @@
 package io.github.divyesh5981.cart.support;
 
+import io.github.divyesh5981.support.test.FakeKeycloak;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -16,5 +17,5 @@ import org.springframework.context.annotation.Import;
     webEnvironment = WebEnvironment.RANDOM_PORT,
     properties = {"catalog-calls.retry-delay=10ms", "catalog-calls.circuit-open-for=300ms"})
 @AutoConfigureRestTestClient
-@Import({RedisContainer.class, FakeCatalog.Setup.class})
+@Import({RedisContainer.class, FakeCatalog.Setup.class, FakeKeycloak.Setup.class})
 public @interface IntegrationTest {}

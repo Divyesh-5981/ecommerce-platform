@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 
 enum CommonErrorCode implements ErrorCode {
   VALIDATION_FAILED(HttpStatus.BAD_REQUEST),
+  NOT_LOGGED_IN(HttpStatus.UNAUTHORIZED),
+  NOT_ALLOWED(HttpStatus.FORBIDDEN),
   CONCURRENT_UPDATE(HttpStatus.CONFLICT),
   TEMPORARILY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
   INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR);

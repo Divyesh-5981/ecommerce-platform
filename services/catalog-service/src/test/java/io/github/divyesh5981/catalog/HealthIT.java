@@ -28,6 +28,6 @@ class HealthIT {
 
   @Test
   void doesNotExposeOtherManagementEndpoints() {
-    client.get().uri("/actuator/env").exchange().expectStatus().isNotFound();
+    client.get().uri("/actuator/env").exchange().expectStatus().isUnauthorized();
   }
 }

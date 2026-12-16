@@ -63,4 +63,4 @@ flowchart TD
 
 Errors use the [shared format](catalog-service.md#error-format).
 
-`LEARNING SHORTCUT`: the customer comes from an `X-Customer-Id` header, so anyone can read any cart. In Phase 3 it comes from the login token.
+The customer is the `sub` of the login token. No header or parameter can change it. See [login and gateway](login-and-gateway.md).

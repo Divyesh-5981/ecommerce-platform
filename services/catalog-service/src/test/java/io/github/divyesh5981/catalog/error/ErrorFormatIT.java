@@ -1,6 +1,7 @@
 package io.github.divyesh5981.catalog.error;
 
 import io.github.divyesh5981.catalog.support.IntegrationTest;
+import io.github.divyesh5981.support.test.FakeKeycloak;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -15,10 +16,11 @@ class ErrorFormatIT {
 
   @ParameterizedTest
   @CsvSource({
-    "/api/v1/nothing-here, 404, NOT_FOUND",
+    "/api/v1/products/a/b/c, 404, NOT_FOUND",
     "/api/v9/categories, 400, BAD_REQUEST",
     "/api/latest/categories, 400, BAD_REQUEST",
-    "/nothing-here, 404, NOT_FOUND"
+    "/api/v1/nothing-here, 401, NOT_LOGGED_IN",
+    "/nothing-here, 401, NOT_LOGGED_IN"
   })
   void usesTheSameFormatForErrorsRaisedBySpring(String path, int status, String code) {
     client
@@ -40,7 +42,8 @@ class ErrorFormatIT {
   void usesTheSameFormatForAWrongMethod() {
     client
         .delete()
-        .uri("/api/v1/categories")
+        .uri("/api/v1/products")
+        .headers(headers -> headers.setBearerAuth(FakeKeycloak.tokenFor("adam", "admin")))
         .exchange()
         .expectStatus()
         .isEqualTo(405)

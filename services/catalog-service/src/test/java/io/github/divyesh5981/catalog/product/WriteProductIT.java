@@ -3,6 +3,7 @@ package io.github.divyesh5981.catalog.product;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.divyesh5981.catalog.support.IntegrationTest;
+import io.github.divyesh5981.support.test.FakeKeycloak;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -19,6 +20,8 @@ import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
 @IntegrationTest
 class WriteProductIT {
+
+  private static final String ADMIN = FakeKeycloak.tokenFor("adam", "admin");
 
   private static final String PRODUCTS = "/api/v1/products";
 
@@ -176,6 +179,7 @@ class WriteProductIT {
     return client
         .post()
         .uri(PRODUCTS)
+        .headers(headers -> headers.setBearerAuth(ADMIN))
         .contentType(MediaType.APPLICATION_JSON)
         .body(json)
         .exchange();
@@ -191,13 +195,18 @@ class WriteProductIT {
     return client
         .put()
         .uri(PRODUCTS + "/" + id)
+        .headers(headers -> headers.setBearerAuth(ADMIN))
         .contentType(MediaType.APPLICATION_JSON)
         .body(json)
         .exchange();
   }
 
   private ResponseSpec archive(UUID id) {
-    return client.delete().uri(PRODUCTS + "/" + id).exchange();
+    return client
+        .delete()
+        .uri(PRODUCTS + "/" + id)
+        .headers(headers -> headers.setBearerAuth(ADMIN))
+        .exchange();
   }
 
   private static String product(String sku, String amount) {

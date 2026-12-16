@@ -1,0 +1,11 @@
+# Every service imports this file, so none of them can forget one of the checks.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${TOKEN_ISSUER:http://localhost:8180/realms/shop}
+          jwk-set-uri: ${TOKEN_KEYS_URL:http://localhost:8180/realms/shop/protocol/openid-connect/certs}
+          audiences: shop-api
+          authorities-claim-expressions: "[realm_access]?.[roles]"
+          authority-prefix: ROLE_

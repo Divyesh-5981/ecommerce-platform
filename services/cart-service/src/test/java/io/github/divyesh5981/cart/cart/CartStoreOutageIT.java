@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.redis.testcontainers.RedisContainer;
 import io.github.divyesh5981.cart.support.IntegrationTest;
+import io.github.divyesh5981.support.test.FakeKeycloak;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.stream.IntStream;
@@ -44,6 +45,10 @@ class CartStoreOutageIT {
   }
 
   private ResponseSpec view() {
-    return client.get().uri("/api/v1/cart").header("X-Customer-Id", "anyone").exchange();
+    return client
+        .get()
+        .uri("/api/v1/cart")
+        .headers(headers -> headers.setBearerAuth(FakeKeycloak.tokenWithoutRoles("anyone")))
+        .exchange();
   }
 }

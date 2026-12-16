@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.divyesh5981.cart.support.FakeCatalog;
 import io.github.divyesh5981.cart.support.IntegrationTest;
+import io.github.divyesh5981.support.test.FakeKeycloak;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.util.List;
 import java.util.UUID;
@@ -35,6 +36,7 @@ class CartIT {
   @Autowired private StringRedisTemplate redis;
 
   private final String customer = UUID.randomUUID().toString();
+  private final String token = FakeKeycloak.tokenWithoutRoles(customer);
 
   @BeforeEach
   void sellALampAndAChair() {
@@ -136,7 +138,7 @@ class CartIT {
     client
         .delete()
         .uri("/api/v1/cart")
-        .header("X-Customer-Id", customer)
+        .headers(headers -> headers.setBearerAuth(token))
         .exchange()
         .expectStatus()
         .isNoContent();
@@ -151,7 +153,7 @@ class CartIT {
     client
         .get()
         .uri("/api/v1/cart")
-        .header("X-Customer-Id", "someone-else")
+        .headers(headers -> headers.setBearerAuth(FakeKeycloak.tokenWithoutRoles("someone-else")))
         .exchange()
         .expectBody()
         .jsonPath("$.items")
@@ -204,19 +206,31 @@ class CartIT {
   }
 
   @Test
-  void needsACustomer() {
-    client.get().uri("/api/v1/cart").exchange().expectStatus().isBadRequest();
-  }
-
-  @Test
-  void refusesACustomerIdThatCouldReachOtherKeys() {
+  void needsALoggedInCustomer() {
     client
         .get()
         .uri("/api/v1/cart")
-        .header("X-Customer-Id", "a:b*")
         .exchange()
         .expectStatus()
-        .isBadRequest();
+        .isUnauthorized()
+        .expectBody()
+        .jsonPath("$.code")
+        .isEqualTo("NOT_LOGGED_IN");
+  }
+
+  @Test
+  void ignoresAHeaderThatClaimsToBeSomeoneElse() {
+    put(LAMP, 1);
+
+    client
+        .get()
+        .uri("/api/v1/cart")
+        .headers(headers -> headers.setBearerAuth(FakeKeycloak.tokenWithoutRoles("attacker")))
+        .header("X-Customer-Id", customer)
+        .exchange()
+        .expectBody()
+        .jsonPath("$.items")
+        .isEmpty();
   }
 
   private void fillPlace(UUID product) {
@@ -231,14 +245,18 @@ class CartIT {
   }
 
   private ResponseSpec view() {
-    return client.get().uri("/api/v1/cart").header("X-Customer-Id", customer).exchange();
+    return client
+        .get()
+        .uri("/api/v1/cart")
+        .headers(headers -> headers.setBearerAuth(token))
+        .exchange();
   }
 
   private ResponseSpec put(UUID product, int quantity) {
     return client
         .put()
         .uri("/api/v1/cart/items/{id}", product)
-        .header("X-Customer-Id", customer)
+        .headers(headers -> headers.setBearerAuth(token))
         .contentType(MediaType.APPLICATION_JSON)
         .body("{\"quantity\": " + quantity + "}")
         .exchange();
@@ -248,7 +266,7 @@ class CartIT {
     return client
         .delete()
         .uri("/api/v1/cart/items/{id}", product)
-        .header("X-Customer-Id", customer)
+        .headers(headers -> headers.setBearerAuth(token))
         .exchange();
   }
 }

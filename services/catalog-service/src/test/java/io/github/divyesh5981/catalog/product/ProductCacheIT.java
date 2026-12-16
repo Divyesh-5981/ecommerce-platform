@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.divyesh5981.catalog.category.CategoryService;
 import io.github.divyesh5981.catalog.support.IntegrationTest;
+import io.github.divyesh5981.support.test.FakeKeycloak;
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
@@ -22,6 +23,8 @@ import org.springframework.transaction.TransactionExecutionListener;
 
 @IntegrationTest
 class ProductCacheIT {
+
+  private static final String ADMIN = FakeKeycloak.tokenFor("adam", "admin");
 
   @Autowired private RestTestClient client;
   @Autowired private ProductRepository products;
@@ -81,7 +84,13 @@ class ProductCacheIT {
 
   @Test
   void forgetsTheProductWhenItIsArchived() {
-    client.delete().uri("/api/v1/products/{id}", id).exchange().expectStatus().isNoContent();
+    client
+        .delete()
+        .uri("/api/v1/products/{id}", id)
+        .headers(headers -> headers.setBearerAuth(ADMIN))
+        .exchange()
+        .expectStatus()
+        .isNoContent();
 
     client.get().uri("/api/v1/products/{id}", id).exchange().expectStatus().isNotFound();
   }
@@ -108,6 +117,7 @@ class ProductCacheIT {
     client
         .put()
         .uri("/api/v1/products/{id}", id)
+        .headers(headers -> headers.setBearerAuth(ADMIN))
         .contentType(MediaType.APPLICATION_JSON)
         .body(
             """

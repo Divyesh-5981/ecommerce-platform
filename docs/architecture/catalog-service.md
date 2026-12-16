@@ -58,11 +58,13 @@ erDiagram
 | DELETE | `/api/v1/products/{id}` | 204. Archives the product, does not remove the row |
 | GET | `/api/v1/categories` | All categories |
 
-`LEARNING SHORTCUT`: write endpoints have no login check until Phase 3. The service only runs on your machine until then. The real version allows writes only with an admin token.
+Everyone may read. Changing products needs the role `admin`. See [login and gateway](login-and-gateway.md).
 
 | Code | Status | Meaning |
 |---|---|---|
 | `VALIDATION_FAILED` | 400 | One or more fields are wrong. `errors` names them |
+| `NOT_LOGGED_IN` | 401 | No token, or a token that is expired or not for us |
+| `NOT_ALLOWED` | 403 | We know who you are, but you may not do this |
 | `UNKNOWN_CATEGORY` | 400 | The category slug does not exist |
 | `PRODUCT_NOT_FOUND` | 404 | Never existed, or is archived |
 | `DUPLICATE_SKU` | 409 | Another product has this SKU, including archived ones |

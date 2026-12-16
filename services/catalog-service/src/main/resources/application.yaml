@@ -1,6 +1,8 @@
 spring:
   application:
     name: catalog-service
+  config:
+    import: classpath:token-checks.yaml
   datasource:
     url: ${CATALOG_DB_URL:jdbc:postgresql://localhost:5432/catalog}
     username: ${CATALOG_DB_USERNAME:catalog}

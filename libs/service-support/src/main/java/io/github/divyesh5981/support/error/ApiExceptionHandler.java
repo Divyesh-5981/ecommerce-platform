@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -45,13 +48,25 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         "Someone else changed this first. Reload it and try again");
   }
 
+  @ExceptionHandler
+  ProblemDetail handleNotLoggedIn(AuthenticationException exception) {
+    return problem(
+        CommonErrorCode.NOT_LOGGED_IN, "Log in first. The token is missing, expired or not valid");
+  }
+
+  @ExceptionHandler
+  ProblemDetail handleNotAllowed(AccessDeniedException exception) {
+    return problem(CommonErrorCode.NOT_ALLOWED, "You may not do this");
+  }
+
   @ExceptionHandler({
+    AuthenticationServiceException.class,
     CannotCreateTransactionException.class,
     DataAccessResourceFailureException.class,
     TransientDataAccessException.class
   })
   ProblemDetail handleOutage(Exception exception) {
-    log.error("A data store is unavailable or too slow", exception);
+    log.error("A system we depend on is unavailable or too slow", exception);
     return problem(
         CommonErrorCode.TEMPORARILY_UNAVAILABLE,
         "The service is temporarily unavailable. Try again soon");
