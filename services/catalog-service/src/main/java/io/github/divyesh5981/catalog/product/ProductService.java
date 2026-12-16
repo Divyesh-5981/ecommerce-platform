@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -47,6 +49,7 @@ class ProductService {
         .toList();
   }
 
+  @Cacheable(ProductCacheConfiguration.PRODUCTS)
   ProductResponse find(UUID id) {
     return ProductResponse.from(requireActive(id));
   }
@@ -64,6 +67,7 @@ class ProductService {
   }
 
   @Transactional
+  @CacheEvict(cacheNames = ProductCacheConfiguration.PRODUCTS, key = "#id")
   ProductResponse update(UUID id, UpdateProductRequest request) {
     Product product = requireActive(id);
     if (product.getVersion() != request.version()) {
@@ -80,6 +84,7 @@ class ProductService {
   }
 
   @Transactional
+  @CacheEvict(ProductCacheConfiguration.PRODUCTS)
   void archive(UUID id) {
     products.findById(id).orElseThrow(ProductNotFoundException::new).archive();
   }

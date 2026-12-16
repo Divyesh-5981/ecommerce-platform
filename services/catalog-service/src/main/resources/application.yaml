@@ -10,6 +10,14 @@ spring:
       connection-timeout: 3000 # milliseconds
   transaction:
     default-timeout: 5s
+  data:
+    redis:
+      host: ${CATALOG_CACHE_HOST:localhost}
+      port: ${CATALOG_CACHE_PORT:6379}
+      connect-timeout: 250ms
+      timeout: 250ms
+      repositories:
+        enabled: false
   jpa:
     open-in-view: false
     hibernate:

@@ -9,10 +9,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Import;
 
-/** The whole service on a random port, with a real Postgres that all integration tests share. */
+/**
+ * The whole service on a random port, with a real Postgres and Redis that all integration tests
+ * share.
+ */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
-@Import(PostgresContainer.class)
+@Import({PostgresContainer.class, RedisContainer.class})
 public @interface IntegrationTest {}

@@ -32,6 +32,7 @@
     <pmd.version>7.30.0</pmd.version>
     <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
     <springdoc.version>3.3.0</springdoc.version>
+    <testcontainers-redis.version>3.0.1</testcontainers-redis.version>
   </properties>
 
   <dependencyManagement>
@@ -45,6 +46,11 @@
         <groupId>io.github.divyesh5981</groupId>
         <artifactId>service-test-support</artifactId>
         <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.redis</groupId>
+        <artifactId>testcontainers-redis</artifactId>
+        <version>${testcontainers-redis.version}</version>
       </dependency>
       <dependency>
         <groupId>com.tngtech.archunit</groupId>

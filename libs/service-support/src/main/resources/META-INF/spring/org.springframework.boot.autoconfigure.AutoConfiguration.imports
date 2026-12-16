@@ -1,2 +1,3 @@
 io.github.divyesh5981.support.error.ErrorFormatAutoConfiguration
 io.github.divyesh5981.support.web.ApiVersioningAutoConfiguration
+io.github.divyesh5981.support.redis.RedisFailFastAutoConfiguration
