@@ -30,6 +30,7 @@ No prices are stored. A price in a cart from last week would be wrong, so we ask
 | Method | Path | Result |
 |---|---|---|
 | GET | `/api/v1/cart` | Items with current names and prices, and totals per currency |
+| GET | `/api/v1/cart/items` | Only product ids and quantities. Does not ask Catalog. Order uses it |
 | PUT | `/api/v1/cart/items/{productId}` | Sets the quantity. 204 |
 | DELETE | `/api/v1/cart/items/{productId}` | Removes the item. 204, even if it was not there |
 | DELETE | `/api/v1/cart` | Empties the cart. 204 |

@@ -74,7 +74,8 @@ services:
   kafka:
     image: apache/kafka:4.4.0
     restart: unless-stopped
-    # LEARNING SHORTCUT: one broker, so every message has one copy. Production uses three.
+    # LEARNING SHORTCUT: one broker, so every message has one copy, and no logins or encryption.
+    # Production uses three brokers with both.
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller

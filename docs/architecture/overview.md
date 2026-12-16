@@ -14,6 +14,7 @@ flowchart TD
     Gateway --> Catalog
     Gateway --> Cart
     Gateway --> Order
+    Gateway -->|admins only| Inventory
 
     Cart -->|REST: does this product exist?| Catalog
     Order -->|REST: what is in the cart?| Cart

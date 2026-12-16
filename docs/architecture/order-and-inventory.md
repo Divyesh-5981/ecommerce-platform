@@ -12,7 +12,7 @@ sequenceDiagram
     participant Inventory
 
     Customer->>Order: POST /orders with an Idempotency-Key
-    Order->>Cart: What is in my cart? (with the customer's token)
+    Order->>Cart: Which products and how many? (with the customer's token)
     Order->>Catalog: What do these products cost now?
     Order->>Order: One transaction: save order PENDING and message in the outbox
     Order-->>Customer: 202 with the order id
@@ -54,9 +54,16 @@ Each message has an id. The receiver saves that id in the same transaction as it
 | Failure | What we do | Why |
 |---|---|---|
 | Our database is down | Wait and try again, without limit | Every message would fail. Giving up would move all of them aside |
+| The message cannot be read | Straight to `<name>-dlt` | It will not become readable |
 | Anything else | Three more tries, then move it to the topic `<name>-dlt` | One broken message must not block all others |
 
 A **dead letter topic** is the shelf for letters nobody can deliver. Someone must look at it, so Phase 6 adds an alert.
+
+## When Kafka is away
+
+Both services start and work without it, so Kafka is not part of their readiness check. Messages wait in the outbox. Each service creates the topics before it starts to listen, and tries again every second until Kafka answers.
+
+If a copy crashes, Kafka gives its work to another one after 15 seconds.
 
 ## Stock
 

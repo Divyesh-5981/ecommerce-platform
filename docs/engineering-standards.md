@@ -26,6 +26,8 @@ When the same correction comes up twice, it moves up this list.
 | Every error uses the same format | Integration tests | 1.5 |
 | An endpoint is closed until a rule opens it, also for admins | `AccessIT` | 3.2 |
 | Losing the cache never breaks a request | `ProductCacheOutageIT` | 2.3 |
+| An event never leaves without its data, and no data without its event | `Outbox` refuses to work outside a transaction, `MessagingIT` | 4.5 |
+| Messages about one thing never overtake each other | `OutboxSenderIT` | 4.5 |
 | Containers do not run as root | The pipeline inspects the built image | 1.11 |
 | No secrets in git | `.env` is ignored, and the pipeline scans for secrets | 1.11 |
 
