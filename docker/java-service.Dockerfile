@@ -1,7 +1,7 @@
 # One Dockerfile for every Java service. Build it from the repository root:
 #   docker build -f docker/java-service.Dockerfile --build-arg SERVICE=catalog-service .
 
-FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS build
+FROM eclipse-temurin:26.0.2.1_1-jdk-noble AS build
 ARG SERVICE
 WORKDIR /workspace
 RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     && cp services/${SERVICE}/target/${SERVICE}-*.jar application.jar \
     && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:25.0.5.1_2-jre-noble
+FROM eclipse-temurin:26.0.2.1_1-jre-noble
 RUN useradd --system --uid 10001 --no-create-home app
 WORKDIR /application
 COPY --from=build /workspace/extracted/dependencies/ ./
