@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: cart-service
+  data:
+    redis:
+      host: ${CART_REDIS_HOST:localhost}
+      port: ${CART_REDIS_PORT:6380}
+      connect-timeout: 500ms
+      timeout: 500ms
+      repositories:
+        enabled: false
+  http:
+    serviceclient:
+      catalog:
+        base-url: ${CATALOG_URL:http://localhost:8081}
+        connect-timeout: 300ms
+        read-timeout: 800ms
+
+catalog-calls:
+  retry-delay: 100ms
+  circuit-open-for: 10s
+
+server:
+  port: 8082
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,redis

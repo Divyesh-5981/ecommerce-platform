@@ -20,6 +20,7 @@
     <module>libs/service-support</module>
     <module>libs/service-test-support</module>
     <module>services/catalog-service</module>
+    <module>services/cart-service</module>
   </modules>
 
   <properties>
@@ -30,9 +31,11 @@
     <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
     <pedantic-pom-enforcers.version>2.3.1</pedantic-pom-enforcers.version>
     <pmd.version>7.30.0</pmd.version>
+    <resilience4j.version>2.4.0</resilience4j.version>
     <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
     <springdoc.version>3.3.0</springdoc.version>
     <testcontainers-redis.version>3.0.1</testcontainers-redis.version>
+    <wiremock.version>3.13.3</wiremock.version>
   </properties>
 
   <dependencyManagement>
@@ -61,6 +64,16 @@
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.resilience4j</groupId>
+        <artifactId>resilience4j-circuitbreaker</artifactId>
+        <version>${resilience4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.wiremock</groupId>
+        <artifactId>wiremock-standalone</artifactId>
+        <version>${wiremock.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
