@@ -10,3 +10,6 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0004](0004-postgresql-18.md) | PostgreSQL 18, not 19 | Accepted |
 | [0005](0005-api-version-in-path.md) | API version in the URL path | Accepted |
 | [0006](0006-platform-versions.md) | Java 25 and Spring Boot 4.2 | Accepted |
+| [0007](0007-two-redis-servers.md) | Two Redis servers with different settings | Accepted |
+| [0008](0008-shared-technical-library.md) | A shared library for technical code only | Accepted |
+| [0009](0009-retry-and-circuit-breaker.md) | Spring for retries, Resilience4j for the circuit breaker | Accepted |

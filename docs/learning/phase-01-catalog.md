@@ -70,6 +70,17 @@ Tests use a real Postgres in a container, started by Testcontainers. An in-memor
 - **What:** pages of at most 100 products, with an optional category.
 - **Why limits:** without them, one request can ask for a million rows.
 - **Best practice in production?** Depends. Page numbers get slow deep into a long list, because Postgres must walk past every skipped row. We stop at page 1,000. Very large lists use a cursor instead: "give me the next 20 after this one".
+
+We measured the queries with 200,000 test products:
+
+| Query | Time |
+|---|---|
+| First page | 0.1 ms, using our index |
+| 100 products after skipping 100,000 | 22 ms |
+| Counting all active products | 17 ms |
+
+So the count, not the page itself, is the first thing to fix if this list gets slow.
+
 - **Common mistake:** the **N+1 problem**. You load 20 products with one query, then each product loads its category with another. That makes 21 queries. We load both together, and a test counts the queries.
 - **Interview angle:** "Your list page is slow in production. How do you find out why?"
 
