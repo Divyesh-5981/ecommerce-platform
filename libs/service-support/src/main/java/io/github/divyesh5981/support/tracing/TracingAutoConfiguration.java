@@ -2,7 +2,10 @@ package io.github.divyesh5981.support.tracing;
 
 import io.micrometer.observation.ObservationPredicate;
 import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.exporter.FinishedSpan;
+import io.micrometer.tracing.exporter.SpanExportingPredicate;
 import io.micrometer.tracing.propagation.Propagator;
+import io.opentelemetry.api.trace.SpanId;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration;
@@ -11,6 +14,9 @@ import org.springframework.http.server.observation.ServerRequestObservationConte
 
 @AutoConfiguration(after = OpenTelemetryTracingAutoConfiguration.class)
 public class TracingAutoConfiguration {
+
+  private static final String DATABASE = "db.system";
+  private static final String REDIS = "redis";
 
   @Bean
   @ConditionalOnBean(Tracer.class)
@@ -23,6 +29,16 @@ public class TracingAutoConfiguration {
   ObservationPredicate ignoreHealthChecks() {
     return (name, context) ->
         !(context instanceof ServerRequestObservationContext request && isCheck(request));
+  }
+
+  /** Health checks ask Redis too. A call to Redis is only interesting as a part of something. */
+  @Bean
+  SpanExportingPredicate ignoreRedisCallsOnTheirOwn() {
+    return span -> hasParent(span) || !REDIS.equals(span.getTags().get(DATABASE));
+  }
+
+  private static boolean hasParent(FinishedSpan span) {
+    return SpanId.isValid(span.getParentId());
   }
 
   private static boolean isCheck(ServerRequestObservationContext request) {
