@@ -15,3 +15,5 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0009](0009-retry-and-circuit-breaker.md) | Spring for retries, Resilience4j for the circuit breaker | Accepted |
 | [0010](0010-every-service-checks-the-token.md) | Every service checks the token | Accepted |
 | [0011](0011-gateway-on-spring-mvc.md) | Spring Cloud Gateway in its MVC form | Accepted |
+| [0012](0012-outbox-with-a-polling-job.md) | An outbox table with a polling job | Accepted |
+| [0013](0013-order-leads-the-saga.md) | Order leads the saga | Accepted |

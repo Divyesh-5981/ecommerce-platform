@@ -1,6 +1,6 @@
 # Checkout flow
 
-This is a draft. We settle event names and payloads in Phase 4, before that code is written.
+The first half, up to reserved stock, is settled in [Order and Inventory](order-and-inventory.md). The payment half is a draft until Phase 5.
 
 A **saga** is a chain of small steps where each step has an undo. We need it because one database transaction cannot cover several services.
 
