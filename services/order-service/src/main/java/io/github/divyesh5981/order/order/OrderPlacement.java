@@ -4,7 +4,6 @@ import io.github.divyesh5981.order.cart.CartItem;
 import io.github.divyesh5981.order.cart.CustomerCart;
 import io.github.divyesh5981.order.catalog.CatalogProduct;
 import io.github.divyesh5981.order.catalog.CatalogProducts;
-import io.github.divyesh5981.support.security.CustomerId;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
@@ -28,20 +27,19 @@ class OrderPlacement {
   }
 
   /** The same key always leads to the same order, no matter how often or how fast it is sent. */
-  OrderResponse place(CustomerId customer, String key, Amount expectedTotal) {
-    Optional<OrderResponse> placedBefore = orders.findByKey(customer, key);
+  OrderResponse place(Checkout checkout) {
+    Optional<OrderResponse> placedBefore = orders.findEarlierResultOf(checkout);
     if (placedBefore.isPresent()) {
-      return requireSameRequest(placedBefore.get(), expectedTotal);
+      return placedBefore.get();
     }
     PricedCart priced = priceCart();
-    if (!Amount.from(priced.total()).isSameAs(expectedTotal)) {
+    if (!Amount.from(priced.total()).isSameAs(checkout.expectedTotal())) {
       throw OrderRefusedException.priceChanged(priced.total());
     }
     try {
-      return orders.create(customer, key, priced);
+      return orders.create(checkout, priced);
     } catch (KeyAlreadyUsedException fasterRequest) {
-      return requireSameRequest(
-          orders.findByKey(customer, key).orElseThrow(() -> fasterRequest), expectedTotal);
+      return orders.findEarlierResultOf(checkout).orElseThrow(() -> fasterRequest);
     }
   }
 
@@ -66,12 +64,5 @@ class OrderPlacement {
         product.name(),
         item.quantity(),
         new Money(product.price().amount(), currency));
-  }
-
-  private static OrderResponse requireSameRequest(OrderResponse order, Amount expectedTotal) {
-    if (!order.total().isSameAs(expectedTotal)) {
-      throw OrderRefusedException.keyReused();
-    }
-    return order;
   }
 }

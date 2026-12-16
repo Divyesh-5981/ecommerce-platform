@@ -18,7 +18,8 @@ class InventoryEventListener {
     this.handlers =
         new MessageHandlers()
             .on(StockReserved.class, orders::stockReserved)
-            .on(StockRejected.class, orders::stockRejected);
+            .on(StockRejected.class, orders::stockRejected)
+            .on(StockReleased.class, orders::stockReleased);
   }
 
   @KafkaListener(topics = OrderTopics.INVENTORY_EVENTS)

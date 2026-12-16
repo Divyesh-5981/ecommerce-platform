@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Pattern;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,6 +36,7 @@ class OrderController {
   @PostMapping
   ResponseEntity<OrderResponse> place(
       CustomerId customer,
+      JwtAuthenticationToken login,
       @RequestHeader("Idempotency-Key")
           @Pattern(
               regexp = "[A-Za-z0-9_-]{16,100}",
@@ -42,7 +44,14 @@ class OrderController {
           String key,
       @Valid @RequestBody PlaceOrderRequest request,
       HttpServletRequest http) {
-    OrderResponse order = placement.place(customer, key, request.expectedTotal());
+    var checkout =
+        new Checkout(
+            customer,
+            key,
+            ContactEmail.of(login.getToken()),
+            request.expectedTotal(),
+            request.paymentMethod());
+    OrderResponse order = placement.place(checkout);
     URI location = URI.create(http.getRequestURI() + "/" + order.id());
     return ResponseEntity.accepted().location(location).body(order);
   }

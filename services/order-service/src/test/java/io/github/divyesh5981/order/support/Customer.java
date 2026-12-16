@@ -11,7 +11,11 @@ public record Customer(RestTestClient client, String id, String token) {
 
   public static Customer of(RestTestClient client) {
     String id = UUID.randomUUID().toString();
-    return new Customer(client, id, FakeKeycloak.tokenWithoutRoles(id));
+    return new Customer(client, id, FakeKeycloak.tokenWithEmail(id, emailOf(id), true));
+  }
+
+  public static String emailOf(String customerId) {
+    return customerId + "@example.com";
   }
 
   public static String newKey() {
@@ -19,6 +23,10 @@ public record Customer(RestTestClient client, String id, String token) {
   }
 
   public ResponseSpec order(String key, String total, String currency) {
+    return order(key, total, currency, "pm_card_visa");
+  }
+
+  public ResponseSpec order(String key, String total, String currency, String paymentMethod) {
     return client
         .post()
         .uri("/api/v1/orders")
@@ -30,7 +38,10 @@ public record Customer(RestTestClient client, String id, String token) {
         })
         .contentType(MediaType.APPLICATION_JSON)
         .body(
-            "{\"expectedTotal\": {\"amount\": " + total + ", \"currency\": \"" + currency + "\"}}")
+            """
+            {"expectedTotal": {"amount": %s, "currency": "%s"}, "paymentMethod": "%s"}
+            """
+                .formatted(total, currency, paymentMethod))
         .exchange();
   }
 

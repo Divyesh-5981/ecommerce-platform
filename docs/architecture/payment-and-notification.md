@@ -115,4 +115,4 @@ Payment and Notification have no public endpoints. `POST /api/v1/orders` has one
 
 | Code | Status | Meaning |
 |---|---|---|
-| `EMAIL_MISSING` | 409 | The account has no email address, so we could not tell the customer how it went |
+| `EMAIL_NOT_VERIFIED` | 409 | The account has no verified email address, so we could not tell the customer how it went |

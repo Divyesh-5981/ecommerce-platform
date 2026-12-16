@@ -53,6 +53,10 @@ public final class FakeKeycloak implements AutoCloseable {
     return sign(KEY, claims(subject));
   }
 
+  public static String tokenWithEmail(String subject, String email, boolean verified) {
+    return sign(KEY, claims(subject).claim("email", email).claim("email_verified", verified));
+  }
+
   public static String expiredToken(String subject) {
     return sign(KEY, claims(subject).expirationTime(Date.from(Instant.now().minusSeconds(3_600))));
   }

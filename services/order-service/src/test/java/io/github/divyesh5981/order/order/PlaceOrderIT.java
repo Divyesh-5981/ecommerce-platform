@@ -10,6 +10,7 @@ import io.github.divyesh5981.order.OrderTopics;
 import io.github.divyesh5981.order.support.Customer;
 import io.github.divyesh5981.order.support.FakeShop;
 import io.github.divyesh5981.order.support.IntegrationTest;
+import io.github.divyesh5981.support.test.FakeKeycloak;
 import io.github.divyesh5981.support.test.KafkaProbe;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -138,6 +139,7 @@ class PlaceOrderIT {
     placed(key);
 
     expectRefused(alice.order(key, "5.00", "USD"), "IDEMPOTENCY_KEY_REUSED");
+    expectRefused(alice.order(key, "120.48", "USD", "pm_another_card"), "IDEMPOTENCY_KEY_REUSED");
   }
 
   @Test
@@ -176,6 +178,30 @@ class PlaceOrderIT {
         .expectBody()
         .jsonPath("$.code")
         .isEqualTo("VALIDATION_FAILED");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"4242424242424242", "", "pm_4242 4242"})
+  void neverAcceptsACardNumber(String notAReference) {
+    alice
+        .order(newKey(), "120.48", "USD", notAReference)
+        .expectStatus()
+        .isBadRequest()
+        .expectBody()
+        .jsonPath("$.code")
+        .isEqualTo("VALIDATION_FAILED");
+  }
+
+  @Test
+  void needsAVerifiedEmailAddressToSendTheResultTo() {
+    String unverified = FakeKeycloak.tokenWithEmail(alice.id(), "someone.else@example.com", false);
+    String missing = FakeKeycloak.tokenWithoutRoles(alice.id());
+
+    for (String token : List.of(unverified, missing)) {
+      var customer = new Customer(client, alice.id(), token);
+      expectRefused(customer.order(newKey(), "120.48", "USD"), "EMAIL_NOT_VERIFIED");
+    }
+    assertThat(ordersOf(alice)).isZero();
   }
 
   @Test

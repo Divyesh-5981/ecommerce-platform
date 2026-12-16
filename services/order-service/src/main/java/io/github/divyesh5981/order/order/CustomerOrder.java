@@ -31,6 +31,8 @@ class CustomerOrder {
 
   private String customerId;
   private String idempotencyKey;
+  private String contactEmail;
+  private String paymentMethod;
 
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
@@ -54,33 +56,67 @@ class CustomerOrder {
 
   protected CustomerOrder() {}
 
-  CustomerOrder(String customerId, String idempotencyKey, PricedCart cart) {
-    this.customerId = customerId;
-    this.idempotencyKey = idempotencyKey;
+  CustomerOrder(Checkout checkout, PricedCart cart) {
+    this.customerId = checkout.customer().value();
+    this.idempotencyKey = checkout.idempotencyKey();
+    this.contactEmail = checkout.contactEmail();
+    this.paymentMethod = checkout.paymentMethod();
     this.status = OrderStatus.PENDING;
     this.items.addAll(cart.items());
     this.total = cart.total();
   }
 
+  /** A repeated request must not quietly change what the customer agreed to the first time. */
+  boolean cameFrom(Checkout checkout) {
+    return Amount.from(total).isSameAs(checkout.expectedTotal())
+        && paymentMethod.equals(checkout.paymentMethod());
+  }
+
   void stockReserved() {
-    requirePending();
-    status = OrderStatus.STOCK_RESERVED;
+    move(OrderStatus.PENDING, OrderStatus.STOCK_RESERVED);
   }
 
-  void cancel(CancelReason reason) {
-    requirePending();
-    status = OrderStatus.CANCELLED;
-    cancelReason = reason;
+  void stockRejected() {
+    move(OrderStatus.PENDING, OrderStatus.CANCELLED);
+    cancelReason = CancelReason.OUT_OF_STOCK;
   }
 
-  private void requirePending() {
-    if (status != OrderStatus.PENDING) {
-      throw new IllegalStateException("Order " + id + " is already " + status);
+  void paymentSucceeded() {
+    move(OrderStatus.STOCK_RESERVED, OrderStatus.CONFIRMED);
+  }
+
+  /** Not cancelled yet, because the order still holds stock. */
+  void paymentRefused() {
+    move(OrderStatus.STOCK_RESERVED, OrderStatus.CANCELLING);
+    cancelReason = CancelReason.PAYMENT_REFUSED;
+  }
+
+  void stockReleased() {
+    move(OrderStatus.CANCELLING, OrderStatus.CANCELLED);
+  }
+
+  private void move(OrderStatus from, OrderStatus to) {
+    if (status != from) {
+      throw new IllegalStateException(
+          "Order " + id + " cannot become " + to + ", because it is " + status);
     }
+    status = to;
   }
 
   UUID getId() {
     return id;
+  }
+
+  String getCustomerId() {
+    return customerId;
+  }
+
+  String getContactEmail() {
+    return contactEmail;
+  }
+
+  String getPaymentMethod() {
+    return paymentMethod;
   }
 
   OrderStatus getStatus() {

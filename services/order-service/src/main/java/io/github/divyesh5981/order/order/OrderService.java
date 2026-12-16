@@ -42,8 +42,15 @@ class OrderService {
         .orElseThrow(OrderNotFoundException::new);
   }
 
-  Optional<OrderResponse> findByKey(CustomerId customer, String key) {
-    return orders.findByCustomerIdAndIdempotencyKey(customer.value(), key).map(OrderResponse::from);
+  /** Empty if the customer never used this key. Refuses a key that belongs to another request. */
+  Optional<OrderResponse> findEarlierResultOf(Checkout checkout) {
+    Optional<CustomerOrder> order =
+        orders.findByCustomerIdAndIdempotencyKey(
+            checkout.customer().value(), checkout.idempotencyKey());
+    if (order.isPresent() && !order.get().cameFrom(checkout)) {
+      throw OrderRefusedException.keyReused();
+    }
+    return order.map(OrderResponse::from);
   }
 
   /**
@@ -52,20 +59,49 @@ class OrderService {
    * @throws KeyAlreadyUsedException if the customer already has an order with this key
    */
   @Transactional
-  OrderResponse create(CustomerId customer, String key, PricedCart cart) {
-    CustomerOrder order = insert(new CustomerOrder(customer.value(), key, cart));
-    outbox.add(OrderTopics.INVENTORY_COMMANDS, order.getId(), ReserveStock.forOrder(order));
+  OrderResponse create(Checkout checkout, PricedCart cart) {
+    CustomerOrder order = insert(new CustomerOrder(checkout, cart));
+    tell(OrderTopics.INVENTORY_COMMANDS, order, ReserveStock.forOrder(order));
     return OrderResponse.from(order);
   }
 
   @Transactional
   void stockReserved(StockReserved event) {
-    require(event.orderId()).stockReserved();
+    CustomerOrder order = require(event.orderId());
+    order.stockReserved();
+    tell(OrderTopics.PAYMENT_COMMANDS, order, TakePayment.forOrder(order));
   }
 
   @Transactional
   void stockRejected(StockRejected event) {
-    require(event.orderId()).cancel(CancelReason.OUT_OF_STOCK);
+    CustomerOrder order = require(event.orderId());
+    order.stockRejected();
+    tell(OrderTopics.ORDER_EVENTS, order, OrderCancelled.from(order));
+  }
+
+  @Transactional
+  void paymentSucceeded(PaymentSucceeded event) {
+    CustomerOrder order = require(event.orderId());
+    order.paymentSucceeded();
+    tell(OrderTopics.ORDER_EVENTS, order, OrderConfirmed.from(order));
+  }
+
+  @Transactional
+  void paymentRefused(PaymentRefused event) {
+    CustomerOrder order = require(event.orderId());
+    order.paymentRefused();
+    tell(OrderTopics.INVENTORY_COMMANDS, order, new ReleaseStock(order.getId()));
+  }
+
+  @Transactional
+  void stockReleased(StockReleased event) {
+    CustomerOrder order = require(event.orderId());
+    order.stockReleased();
+    tell(OrderTopics.ORDER_EVENTS, order, OrderCancelled.from(order));
+  }
+
+  private void tell(String topic, CustomerOrder order, Object message) {
+    outbox.add(topic, order.getId(), message);
   }
 
   private CustomerOrder insert(CustomerOrder order) {

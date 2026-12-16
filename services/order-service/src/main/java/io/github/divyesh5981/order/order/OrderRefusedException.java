@@ -28,9 +28,15 @@ class OrderRefusedException extends ApiException {
     return new OrderRefusedException(OrderErrorCode.PRICE_CHANGED, "The total is now " + total);
   }
 
+  static OrderRefusedException emailNotVerified() {
+    return new OrderRefusedException(
+        OrderErrorCode.EMAIL_NOT_VERIFIED,
+        "Your account needs a verified email address, so we can tell you how your order goes");
+  }
+
   static OrderRefusedException keyReused() {
     return new OrderRefusedException(
         OrderErrorCode.IDEMPOTENCY_KEY_REUSED,
-        "This Idempotency-Key belongs to an order with a different total. Use a new key");
+        "This Idempotency-Key belongs to a different order. Use a new key");
   }
 }
