@@ -19,3 +19,10 @@ storage:
 
 usage_report:
   reporting_enabled: false
+
+# With the default of 10000, a storm of orders lost half of its traces, and only this counter knew:
+# tempo_discarded_spans_total.
+overrides:
+  defaults:
+    ingestion:
+      max_traces_per_user: 100000

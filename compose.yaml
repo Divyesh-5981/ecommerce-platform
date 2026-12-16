@@ -11,7 +11,7 @@ x-java-service: &java-service
     - ALL
   security_opt:
     - no-new-privileges:true
-  mem_limit: 512m
+  mem_limit: 640m
 
 x-shared-settings: &shared-settings
   # Tokens name the public address of Keycloak. Inside the network its keys are at another one.
@@ -338,12 +338,15 @@ services:
     <<: *monitoring
     image: grafana/tempo:3.1.2
     command: -target=all -config.file=/etc/tempo.yaml
+    environment:
+      # Cleans up harder near this limit. Without it, searching a busy hour takes over 2 GB.
+      GOMEMLIMIT: 800MiB
     ports:
       - "127.0.0.1:3200:3200"
     volumes:
       - ./docker/monitoring/tempo.yaml:/etc/tempo.yaml:ro
       - tempo-data:/var/tempo
-    mem_limit: 768m
+    mem_limit: 1g
 
   loki:
     <<: *monitoring
