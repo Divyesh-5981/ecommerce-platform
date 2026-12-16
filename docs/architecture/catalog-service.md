@@ -1,4 +1,4 @@
-# Catalog service (Phase 1)
+# Catalog service
 
 ## Path of one request
 
@@ -52,11 +52,21 @@ erDiagram
 | GET | `/api/v1/products?category=&page=&size=` | One page of active products |
 | GET | `/api/v1/products/{id}` | One product, or 404 |
 | POST | `/api/v1/products` | 201 with the new product. 409 if the SKU exists |
-| PUT | `/api/v1/products/{id}` | Updated product. 409 if someone else changed it first |
+| PUT | `/api/v1/products/{id}` | Updated product. The body carries the version that was read. 409 if someone else changed it first |
 | DELETE | `/api/v1/products/{id}` | 204. Archives the product, does not remove the row |
 | GET | `/api/v1/categories` | All categories |
 
 `LEARNING SHORTCUT`: write endpoints have no login check until Phase 3. The service only runs on your machine until then. The real version allows writes only with an admin token.
+
+| Code | Status | Meaning |
+|---|---|---|
+| `VALIDATION_FAILED` | 400 | One or more fields are wrong. `errors` names them |
+| `UNKNOWN_CATEGORY` | 400 | The category slug does not exist |
+| `PRODUCT_NOT_FOUND` | 404 | Never existed, or is archived |
+| `DUPLICATE_SKU` | 409 | Another product has this SKU, including archived ones |
+| `CONCURRENT_UPDATE` | 409 | The product changed since it was read |
+| `TEMPORARILY_UNAVAILABLE` | 503 | The database is down or too slow |
+| `INTERNAL_ERROR` | 500 | A bug. Details are only in our logs |
 
 ## Error format
 
@@ -64,7 +74,6 @@ Every service returns errors in the RFC 9457 "problem details" format, which Spr
 
 ```json
 {
-  "type": "about:blank",
   "title": "Bad Request",
   "status": 400,
   "detail": "Request validation failed",
@@ -72,5 +81,7 @@ Every service returns errors in the RFC 9457 "problem details" format, which Spr
   "errors": [{ "field": "price", "message": "must be greater than 0" }]
 }
 ```
+
+A missing `type` means `about:blank` in this standard, which is "see the status code".
 
 `code` is our addition. Clients should react to a stable code, not to text that may be reworded.

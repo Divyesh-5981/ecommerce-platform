@@ -1,5 +1,7 @@
 # Phase 1: Catalog service
 
+**Status:** done on 16 December 2026, except that the pipeline has not run on GitHub yet.
+
 **Goal:** one service built properly from empty folder to container, with tests and a pipeline. Every later service copies its shape, so we fix bad patterns here before we move on.
 
 **Design:** [catalog-service.md](../architecture/catalog-service.md)
@@ -42,6 +44,6 @@ Login, caching, Kafka, product images, text search and stock levels.
 | Tool | State on 15 December 2026 |
 |---|---|
 | JDK 25 | Installed. `JAVA_HOME` still points to Java 26 |
-| Docker Desktop | Installed, not running |
+| Docker Desktop | Installed |
 | Maven | Installed. The project will bring its own pinned version |
 | Git email | Personal address set for this repository only |
