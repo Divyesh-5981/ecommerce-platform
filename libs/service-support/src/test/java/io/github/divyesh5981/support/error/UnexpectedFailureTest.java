@@ -2,6 +2,7 @@ package io.github.divyesh5981.support.error;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ProblemDetail;
 
@@ -10,7 +11,7 @@ class UnexpectedFailureTest {
   @Test
   void hidesInternalDetailsFromTheClient() {
     ProblemDetail problem =
-        new ApiExceptionHandler()
+        new ApiExceptionHandler(List.of())
             .handleUnexpected(new IllegalStateException("password=secret at db-host-1"));
 
     assertThat(problem.getStatus()).isEqualTo(500);

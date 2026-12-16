@@ -26,6 +26,12 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
   private static final String CODE = "code";
 
+  private final List<OutageDetector> outageDetectors;
+
+  ApiExceptionHandler(List<OutageDetector> outageDetectors) {
+    this.outageDetectors = outageDetectors;
+  }
+
   @ExceptionHandler
   ProblemDetail handleExpected(ApiException exception) {
     return problem(exception.code(), exception.getMessage());
@@ -44,8 +50,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     DataAccessResourceFailureException.class,
     TransientDataAccessException.class
   })
-  ProblemDetail handleDatabaseTrouble(Exception exception) {
-    log.error("The database is unavailable or too slow", exception);
+  ProblemDetail handleOutage(Exception exception) {
+    log.error("A data store is unavailable or too slow", exception);
     return problem(
         CommonErrorCode.TEMPORARILY_UNAVAILABLE,
         "The service is temporarily unavailable. Try again soon");
@@ -53,6 +59,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler
   ProblemDetail handleUnexpected(Exception exception) {
+    if (outageDetectors.stream().anyMatch(detector -> detector.isOutage(exception))) {
+      return handleOutage(exception);
+    }
     log.error("Unexpected failure", exception);
     return problem(CommonErrorCode.INTERNAL_ERROR, "Something went wrong on our side");
   }

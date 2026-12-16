@@ -1,5 +1,6 @@
 package io.github.divyesh5981.support.error;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -11,7 +12,7 @@ class DatabaseTroubleTest {
 
   private final RestTestClient client =
       RestTestClient.bindToController(new BrokenController())
-          .configureServer(server -> server.setControllerAdvice(new ApiExceptionHandler()))
+          .configureServer(server -> server.setControllerAdvice(new ApiExceptionHandler(List.of())))
           .build();
 
   @Test
