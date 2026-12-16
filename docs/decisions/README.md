@@ -17,3 +17,5 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0011](0011-gateway-on-spring-mvc.md) | Spring Cloud Gateway in its MVC form | Accepted |
 | [0012](0012-outbox-with-a-polling-job.md) | An outbox table with a polling job | Accepted |
 | [0013](0013-order-leads-the-saga.md) | Order leads the saga | Accepted |
+| [0014](0014-payments-run-in-a-job.md) | A job takes the payments, not the listener | Accepted |
+| [0015](0015-order-keeps-the-contact-email.md) | Order keeps the contact email | Accepted |

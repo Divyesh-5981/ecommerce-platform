@@ -24,6 +24,9 @@ flowchart TD
     Inventory <-->|events| Kafka
     Payment <-->|events| Kafka
     Kafka -->|events| Notification
+    Kafka -->|events| Cart
+    Payment -->|REST: charge the card| Provider[Payment provider]
+    Notification -->|SMTP| Mail[Mail server]
 
     Catalog --- CatalogDb[(Postgres)]
     Cart --- CartStore[(Redis)]

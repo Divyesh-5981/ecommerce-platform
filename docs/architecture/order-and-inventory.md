@@ -45,6 +45,8 @@ Each message has an id. The receiver saves that id in the same transaction as it
 | `inventory.commands` | `ReserveStock` | Order | Inventory |
 | `inventory.events` | `StockReserved`, `StockRejected` | Inventory | Order |
 
+The topics for payments and emails are in [Payment and Notification](payment-and-notification.md#topics).
+
 - The key is always the order id. Kafka keeps messages with the same key in order.
 - The headers carry `message-id` and `message-type`. The body is JSON.
 - Each service has its own classes for the messages. It ignores fields it does not know, so the sender can add some.
