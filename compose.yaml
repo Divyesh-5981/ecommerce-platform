@@ -64,6 +64,33 @@ services:
       - cart-data:/data
     healthcheck: *redis-health
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    restart: unless-stopped
+    # LEARNING SHORTCUT: development mode, no HTTPS and no database. Every new container starts from
+    # the realm file.
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?copy .env.example to .env first}
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      SHOP_USER_PASSWORD: ${SHOP_USER_PASSWORD}
+      SMOKE_CUSTOMER_SECRET: ${SMOKE_CUSTOMER_SECRET}
+      SMOKE_ADMIN_SECRET: ${SMOKE_ADMIN_SECRET}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./docker/keycloak/shop-realm.json:/opt/keycloak/data/import/shop-realm.json:ro
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "{ printf 'HEAD /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep 'HTTP/1.0 200'; } 0<>/dev/tcp/localhost/9000"]
+      interval: 5s
+      timeout: 3s
+      start_period: 60s
+      retries: 10
+
   catalog-service:
     <<: *java-service
     build:
