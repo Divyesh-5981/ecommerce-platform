@@ -1,0 +1,96 @@
+package io.github.divyesh5981.payment.payment;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.divyesh5981.payment.PaymentTopics;
+import io.github.divyesh5981.payment.payment.TakePayment.Amount;
+import io.github.divyesh5981.payment.support.IntegrationTest;
+import io.github.divyesh5981.support.test.KafkaProbe;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.TestPropertySource;
+
+/** Plays several copies of the service. The job itself is switched off, so nobody else claims. */
+@IntegrationTest
+@TestPropertySource(properties = "payments.check-interval=1d")
+class PaymentClaimIT {
+
+  @Autowired private PaymentService payments;
+  @Autowired private JdbcClient jdbc;
+  @Autowired private KafkaProbe kafka;
+
+  @BeforeEach
+  void startWithoutPayments() {
+    jdbc.sql("DELETE FROM payment").update();
+  }
+
+  @Test
+  void givesEachPaymentToOneCopyOnly() throws Exception {
+    int copies = 4;
+    IntStream.range(0, 40).forEach(i -> newPayment());
+    var start = new CyclicBarrier(copies);
+    Callable<List<UUID>> copy =
+        () -> {
+          start.await();
+          return Stream.generate(() -> payments.claim(5))
+              .takeWhile(claimed -> !claimed.isEmpty())
+              .flatMap(List::stream)
+              .map(Payment::getId)
+              .toList();
+        };
+
+    try (var threads = Executors.newFixedThreadPool(copies)) {
+      List<UUID> claimed =
+          threads.invokeAll(Stream.generate(() -> copy).limit(copies).toList()).stream()
+              .map(Future::resultNow)
+              .flatMap(List::stream)
+              .toList();
+
+      assertThat(claimed).hasSize(40).doesNotHaveDuplicates();
+    }
+  }
+
+  @Test
+  void givesThePaymentToAnotherCopyOnceTheClaimOfACrashedOneRanOut() {
+    newPayment();
+    UUID crashedWith = payments.claim(5).getFirst().getId();
+    assertThat(payments.claim(5)).isEmpty();
+
+    jdbc.sql("UPDATE payment SET next_attempt_at = now() - interval '1 second'").update();
+
+    assertThat(payments.claim(5)).extracting(Payment::getId).containsExactly(crashedWith);
+  }
+
+  @Test
+  void answersOnceWhenTwoCopiesGetTheResult() {
+    UUID order = newPayment();
+    UUID id = payments.claim(1).getFirst().getId();
+
+    payments.succeeded(id, "ch_1");
+    payments.succeeded(id, "ch_1");
+    payments.refused(id);
+    payments.tryLater(id);
+
+    assertThat(kafka.waitFor(PaymentTopics.EVENTS, order, 1))
+        .extracting(KafkaProbe::typeOf)
+        .containsExactly("PaymentSucceeded");
+    assertThat(payments.claim(5)).isEmpty();
+  }
+
+  private UUID newPayment() {
+    UUID order = UUID.randomUUID();
+    payments.accept(new TakePayment(order, new Amount(BigDecimal.TEN, "USD"), "pm_card_visa"));
+    return order;
+  }
+}

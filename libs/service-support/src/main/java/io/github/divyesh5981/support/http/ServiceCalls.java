@@ -1,6 +1,5 @@
 package io.github.divyesh5981.support.http;
 
-import io.github.divyesh5981.support.error.ApiException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.util.function.Function;
@@ -9,7 +8,10 @@ import org.springframework.core.retry.RetryTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
-/** Asks another service a question that is safe to repeat. Not for calls that change something. */
+/**
+ * For calls that are safe to repeat: questions, and changes that carry an idempotency key. Any
+ * other change could happen twice.
+ */
 public final class ServiceCalls {
 
   private final CircuitBreaker circuitBreaker;
@@ -25,7 +27,7 @@ public final class ServiceCalls {
    * mistake in our own request, and it is thrown as it is.
    */
   public <T> T ask(
-      Supplier<T> question, Function<Throwable, ? extends ApiException> whenUnavailable) {
+      Supplier<T> question, Function<Throwable, ? extends RuntimeException> whenUnavailable) {
     try {
       return retry.invoke(() -> circuitBreaker.executeSupplier(question));
     } catch (HttpClientErrorException ourMistake) {

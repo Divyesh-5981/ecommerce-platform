@@ -140,7 +140,8 @@ services:
     image: wiremock/wiremock:3.13.3
     restart: unless-stopped
     # LEARNING SHORTCUT: plays a provider such as Stripe, with fixed answers. No money moves.
-    command: --disable-banner --max-request-journal-entries 1000
+    # HTTP/2 without encryption is off, because WireMock then breaks off requests with a body.
+    command: --disable-banner --disable-http2-plain --max-request-journal-entries 1000
     ports:
       - "127.0.0.1:8090:8080"
     volumes:
@@ -235,6 +236,28 @@ services:
     healthcheck:
       <<: *readiness
       test: ["CMD", "bash", "/check-readiness.sh", "8084"]
+
+  payment-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: docker/java-service.Dockerfile
+      args:
+        SERVICE: payment-service
+    environment:
+      <<: *token-checks
+      PAYMENTS_DB_URL: jdbc:postgresql://postgres:5432/payments
+      PAYMENTS_DB_PASSWORD: ${PAYMENTS_DB_PASSWORD}
+      PAYMENT_PROVIDER_URL: http://payment-provider:8080
+      PAYMENT_PROVIDER_KEY: ${PAYMENT_PROVIDER_KEY}
+      # Not listed under depends_on, because the service must also work while Kafka is down.
+      KAFKA_SERVERS: kafka:19092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *readiness
+      test: ["CMD", "bash", "/check-readiness.sh", "8085"]
 
   api-gateway:
     <<: *java-service
