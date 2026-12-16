@@ -3,12 +3,15 @@ package io.github.divyesh5981.catalog.error;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -33,6 +36,18 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     log.info("Refused a concurrent update: {}", exception.getMessage());
     return problem(
         ErrorCode.CONCURRENT_UPDATE, "Someone else changed this first. Reload it and try again");
+  }
+
+  @ExceptionHandler({
+    CannotCreateTransactionException.class,
+    DataAccessResourceFailureException.class,
+    TransientDataAccessException.class
+  })
+  ProblemDetail handleDatabaseTrouble(Exception exception) {
+    log.error("The database is unavailable or too slow", exception);
+    return problem(
+        ErrorCode.TEMPORARILY_UNAVAILABLE,
+        "The service is temporarily unavailable. Try again soon");
   }
 
   @ExceptionHandler

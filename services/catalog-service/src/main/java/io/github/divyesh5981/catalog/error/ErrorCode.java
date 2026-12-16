@@ -8,6 +8,7 @@ public enum ErrorCode {
   PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND),
   DUPLICATE_SKU(HttpStatus.CONFLICT),
   CONCURRENT_UPDATE(HttpStatus.CONFLICT),
+  TEMPORARILY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
   INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR);
 
   private final HttpStatus status;
