@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -20,6 +21,12 @@ class CartStore {
 
   private static final RedisScript<Boolean> SET_QUANTITY =
       RedisScript.of(new ClassPathResource("redis/set-quantity.lua"), Boolean.class);
+
+  // Longer than the seven days Kafka keeps a message, so a repeat is always recognised.
+  private static final Duration REMEMBER_ORDERS = Duration.ofDays(14);
+
+  private static final RedisScript<Boolean> TAKE_OUT_ORDER =
+      RedisScript.of(new ClassPathResource("redis/take-out-order.lua"), Boolean.class);
 
   private final StringRedisTemplate redis;
   private final HashOperations<String, String, String> hashes;
@@ -55,6 +62,18 @@ class CartStore {
 
   void remove(CustomerId customer, UUID product) {
     hashes.delete(key(customer), product.toString());
+  }
+
+  /** Takes out what was bought and keeps the rest. Doing it twice for one order changes nothing. */
+  void takeOut(OrderConfirmed order) {
+    Stream<String> items =
+        order.items().stream()
+            .flatMap(
+                item -> Stream.of(item.productId().toString(), String.valueOf(item.quantity())));
+    redis.execute(
+        TAKE_OUT_ORDER,
+        List.of(key(new CustomerId(order.customerId())), "ordered:" + order.orderId()),
+        Stream.concat(Stream.of(String.valueOf(REMEMBER_ORDERS.toSeconds())), items).toArray());
   }
 
   void clear(CustomerId customer) {

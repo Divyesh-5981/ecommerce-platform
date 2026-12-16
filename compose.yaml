@@ -188,6 +188,8 @@ services:
       CART_REDIS_HOST: cart-store
       CART_REDIS_PORT: 6379
       CATALOG_URL: http://catalog-service:8081
+      # Not listed under depends_on, because the service must also work while Kafka is down.
+      KAFKA_SERVERS: kafka:19092
     depends_on:
       cart-store:
         condition: service_healthy
