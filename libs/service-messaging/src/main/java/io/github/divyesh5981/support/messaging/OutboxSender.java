@@ -26,7 +26,7 @@ class OutboxSender {
   private static final int BATCH_SIZE = 100;
 
   // Any number works, as long as every copy of the service uses the same one.
-  private static final long ONE_SENDER_AT_A_TIME = 7_041_001L;
+  static final long ONE_SENDER_AT_A_TIME = 7_041_001L;
 
   private final JdbcClient jdbc;
   private final KafkaTemplate<String, String> kafka;
