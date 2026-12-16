@@ -1,0 +1,153 @@
+# Run with scripts/test-alerts.sh. "0+10x20" means: start at 0, then add 10, twenty times.
+rule_files:
+  - alerts.yaml
+
+evaluation_interval: 15s
+
+tests:
+  - name: A service that is gone for a minute, but not one that restarts
+    interval: 15s
+    input_series:
+      - series: 'up{job="services", service="order-service"}'
+        values: "1 1 0x20"
+      - series: 'up{job="services", service="cart-service"}'
+        values: "1 0 0 1x20"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ServiceDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: { job: services, service: order-service }
+            exp_annotations:
+              summary: order-service does not answer
+              first_step: Look at its last log lines, and whether the container restarts.
+
+  - name: An order that waits for more than five minutes, reported once for two copies
+    interval: 1m
+    input_series:
+      - series: 'orders_oldest_undecided_age_seconds{instance="one"}'
+        values: "0+60x10"
+      - series: 'orders_oldest_undecided_age_seconds{instance="two"}'
+        values: "0+60x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrdersAreStuck
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrdersAreStuck
+        exp_alerts:
+          - exp_annotations:
+              summary: An order has been waiting for its result for 6m 0s
+              first_step: Open the trace of the oldest undecided order and see where it stops.
+
+  - name: No alarm when the number could not be read
+    interval: 1m
+    input_series:
+      - series: orders_oldest_undecided_age_seconds
+        values: "NaN NaN NaN"
+      - series: payments_needing_review
+        values: "NaN NaN NaN"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: OrdersAreStuck
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: PaymentNeedsReview
+        exp_alerts: []
+
+  - name: A message that waits in the outbox of one service
+    interval: 1m
+    input_series:
+      - series: 'outbox_oldest_age_seconds{service="order-service"}'
+        values: "0+60x5"
+      - series: 'outbox_oldest_age_seconds{service="payment-service"}'
+        values: "0.2x5"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: MessagesAreNotSent
+        exp_alerts:
+          - exp_labels: { service: order-service }
+            exp_annotations:
+              summary: order-service could not send a message for 3m 0s
+              first_step: Check Kafka, then the log of the service.
+
+  - name: The very first message that is set aside, but not a restart of the counter
+    interval: 15s
+    input_series:
+      - series: 'messages_set_aside_total{service="inventory-service"}'
+        values: "0 0 0 1x100"
+      - series: 'messages_set_aside_total{service="cart-service"}'
+        values: "3 3 0x100"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: MessageSetAside
+        exp_alerts:
+          - exp_labels: { service: inventory-service }
+            exp_annotations:
+              summary: inventory-service could not handle a message
+              first_step: Read the error in its log. Fix it, then send the message in the -dlt topic again.
+      - eval_time: 20m
+        alertname: MessageSetAside
+        exp_alerts: []
+
+  - name: A payment that a person must check
+    interval: 1m
+    input_series:
+      - series: payments_needing_review
+        values: "0 2x5"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PaymentNeedsReview
+        exp_alerts:
+          - exp_annotations:
+              summary: 2 payments have no clear answer after many tries
+              first_step: Compare them with the records of the payment provider.
+
+  - name: One request in ten fails, and wrong requests of customers do not count
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{service="api-gateway", status="200"}'
+        values: "0+90x20"
+      - series: 'http_server_requests_seconds_count{service="api-gateway", status="503"}'
+        values: "0+10x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ManyErrors
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ManyErrors
+        exp_alerts:
+          - exp_annotations:
+              summary: 10% of all requests fail
+              first_step: See in the dashboard which service the errors come from.
+
+  - name: Two failed requests in a quiet night, and many 404 answers
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{service="api-gateway", status="404"}'
+        values: "0+50x20"
+      - series: 'http_server_requests_seconds_count{service="api-gateway", status="503"}'
+        values: "0 2x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ManyErrors
+        exp_alerts: []
+
+  - name: One request in ten needs between one and five seconds
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{service="api-gateway", le="1.0"}'
+        values: "0+90x20"
+      - series: 'http_server_requests_seconds_bucket{service="api-gateway", le="5.0"}'
+        values: "0+100x20"
+      - series: 'http_server_requests_seconds_bucket{service="api-gateway", le="+Inf"}'
+        values: "0+100x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: SlowAnswers
+        exp_alerts:
+          - exp_annotations:
+              summary: One request in twenty takes longer than 3s
+              first_step: Open a slow trace. Its longest part is the answer.

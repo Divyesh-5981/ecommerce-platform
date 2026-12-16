@@ -13,10 +13,22 @@ x-java-service: &java-service
     - no-new-privileges:true
   mem_limit: 512m
 
-# Tokens name the public address of Keycloak. Inside the network its keys are at another one.
-x-token-checks: &token-checks
+x-shared-settings: &shared-settings
+  # Tokens name the public address of Keycloak. Inside the network its keys are at another one.
   TOKEN_ISSUER: http://localhost:8180/realms/shop
   TOKEN_KEYS_URL: http://keycloak:8080/realms/shop/protocol/openid-connect/certs
+  # Without this address, a service sends no traces. Without Tempo, it works and the traces are lost.
+  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://tempo:4318/v1/traces
+  # JSON, so that Loki can search by field.
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+
+# No service may wait for these. The shop must work without them.
+x-monitoring: &monitoring
+  restart: unless-stopped
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
 
 x-readiness: &readiness
   interval: 5s
@@ -165,7 +177,7 @@ services:
       args:
         SERVICE: catalog-service
     environment:
-      <<: *token-checks
+      <<: *shared-settings
       CATALOG_DB_URL: jdbc:postgresql://postgres:5432/catalog
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
       CATALOG_CACHE_HOST: catalog-cache
@@ -184,7 +196,7 @@ services:
       args:
         SERVICE: cart-service
     environment:
-      <<: *token-checks
+      <<: *shared-settings
       CART_REDIS_HOST: cart-store
       CART_REDIS_PORT: 6379
       CATALOG_URL: http://catalog-service:8081
@@ -205,7 +217,7 @@ services:
       args:
         SERVICE: inventory-service
     environment:
-      <<: *token-checks
+      <<: *shared-settings
       INVENTORY_DB_URL: jdbc:postgresql://postgres:5432/inventory
       INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD}
       # Not listed under depends_on, because the service must also work while Kafka is down.
@@ -225,7 +237,7 @@ services:
       args:
         SERVICE: order-service
     environment:
-      <<: *token-checks
+      <<: *shared-settings
       ORDERS_DB_URL: jdbc:postgresql://postgres:5432/orders
       ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD}
       CART_URL: http://cart-service:8082
@@ -247,7 +259,7 @@ services:
       args:
         SERVICE: payment-service
     environment:
-      <<: *token-checks
+      <<: *shared-settings
       PAYMENTS_DB_URL: jdbc:postgresql://postgres:5432/payments
       PAYMENTS_DB_PASSWORD: ${PAYMENTS_DB_PASSWORD}
       PAYMENT_PROVIDER_URL: http://payment-provider:8080
@@ -269,7 +281,7 @@ services:
       args:
         SERVICE: notification-service
     environment:
-      <<: *token-checks
+      <<: *shared-settings
       NOTIFICATIONS_DB_URL: jdbc:postgresql://postgres:5432/notifications
       NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
       MAIL_HOST: mailbox
@@ -290,7 +302,7 @@ services:
       args:
         SERVICE: api-gateway
     environment:
-      <<: *token-checks
+      <<: *shared-settings
       CATALOG_URL: http://catalog-service:8081
       CART_URL: http://cart-service:8082
       INVENTORY_URL: http://inventory-service:8083
@@ -301,7 +313,83 @@ services:
       <<: *readiness
       test: ["CMD", "bash", "/check-readiness.sh", "8000"]
 
+  prometheus:
+    <<: *monitoring
+    image: prom/prometheus:v3.17.0
+    command: --config.file=/etc/prometheus/prometheus.yaml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=14d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./docker/monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    mem_limit: 512m
+
+  alertmanager:
+    <<: *monitoring
+    image: prom/alertmanager:v0.35.1
+    command: --config.file=/etc/alertmanager/alertmanager.yaml --storage.path=/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./docker/monitoring/alertmanager.yaml:/etc/alertmanager/alertmanager.yaml:ro
+    mem_limit: 128m
+
+  tempo:
+    <<: *monitoring
+    image: grafana/tempo:3.1.2
+    command: -target=all -config.file=/etc/tempo.yaml
+    ports:
+      - "127.0.0.1:3200:3200"
+    volumes:
+      - ./docker/monitoring/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    mem_limit: 768m
+
+  loki:
+    <<: *monitoring
+    image: grafana/loki:3.7.11
+    command: -config.file=/etc/loki/loki.yaml
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - ./docker/monitoring/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    mem_limit: 512m
+
+  alloy:
+    <<: *monitoring
+    image: grafana/alloy:v1.23.0
+    command: run --disable-reporting --storage.path=/data /etc/alloy/config.alloy
+    volumes:
+      - ./docker/monitoring/alloy.alloy:/etc/alloy/config.alloy:ro
+      # LEARNING SHORTCUT: who can use this socket controls the whole Docker server, even with :ro.
+      # Kubernetes has a better way: a collector on each node may read the log files and nothing else.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/data
+    mem_limit: 256m
+
+  grafana:
+    <<: *monitoring
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?copy the new lines of .env.example to .env}
+      GF_USERS_DEFAULT_THEME: dark
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./docker/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/monitoring/grafana/dashboards:/etc/dashboards:ro
+    mem_limit: 512m
+
 volumes:
   postgres-data:
   cart-data:
   kafka-data:
+  prometheus-data:
+  tempo-data:
+  loki-data:
+  alloy-data:

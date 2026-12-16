@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  # While its database is down, a service needs up to 9 s to answer. Slow is not the same as dead.
+  scrape_timeout: 12s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yaml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - api-gateway:9000
+          - catalog-service:9081
+          - cart-service:9082
+          - inventory-service:9083
+          - order-service:9084
+          - payment-service:9085
+          - notification-service:9086
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: "(.+):.+"
+        target_label: service

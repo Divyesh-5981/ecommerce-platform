@@ -1,0 +1,57 @@
+# What each alert means and what to do first: docs/architecture/observability.md
+# Several copies of a service report the same number from the same database, so we take the highest.
+groups:
+  - name: shop
+    rules:
+      - alert: ServiceDown
+        expr: up{job="services"} == 0
+        for: 1m
+        annotations:
+          summary: "{{ $labels.service }} does not answer"
+          first_step: "Look at its last log lines, and whether the container restarts."
+
+      - alert: OrdersAreStuck
+        expr: max(orders_oldest_undecided_age_seconds) > 300
+        annotations:
+          summary: "An order has been waiting for its result for {{ $value | humanizeDuration }}"
+          first_step: "Open the trace of the oldest undecided order and see where it stops."
+
+      - alert: MessagesAreNotSent
+        expr: max by (service) (outbox_oldest_age_seconds) > 120
+        annotations:
+          summary: "{{ $labels.service }} could not send a message for {{ $value | humanizeDuration }}"
+          first_step: "Check Kafka, then the log of the service."
+
+      - alert: MessageSetAside
+        expr: sum by (service) (increase(messages_set_aside_total[15m])) > 0
+        annotations:
+          summary: "{{ $labels.service }} could not handle a message"
+          first_step: "Read the error in its log. Fix it, then send the message in the -dlt topic again."
+
+      - alert: PaymentNeedsReview
+        expr: max(payments_needing_review) > 0
+        annotations:
+          summary: "{{ $value }} payments have no clear answer after many tries"
+          first_step: "Compare them with the records of the payment provider."
+
+      # The gateway sees what the customers see. Five errors at least, because at night one failed
+      # request out of ten would already be 10%.
+      - alert: ManyErrors
+        expr: |
+          sum(rate(http_server_requests_seconds_count{service="api-gateway", status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{service="api-gateway"}[5m])) > 0.05
+          and
+          sum(increase(http_server_requests_seconds_count{service="api-gateway", status=~"5.."}[5m])) > 5
+        for: 5m
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of all requests fail"
+          first_step: "See in the dashboard which service the errors come from."
+
+      - alert: SlowAnswers
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_server_requests_seconds_bucket{service="api-gateway"}[5m]))) > 1
+        for: 5m
+        annotations:
+          summary: "One request in twenty takes longer than {{ $value | humanizeDuration }}"
+          first_step: "Open a slow trace. Its longest part is the answer."

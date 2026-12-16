@@ -1,0 +1,33 @@
+// Reads what our containers print, and sends it to Loki.
+
+discovery.docker "shop" {
+  host = "unix:///var/run/docker.sock"
+
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=ecommerce"]
+  }
+}
+
+// Few labels with few values. Everything else stays in the line, where Loki can search it.
+discovery.relabel "shop" {
+  targets = discovery.docker.shop.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "shop" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.shop.output
+  labels     = {}
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

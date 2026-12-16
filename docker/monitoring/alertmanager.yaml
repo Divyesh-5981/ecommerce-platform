@@ -1,0 +1,25 @@
+global:
+  smtp_smarthost: mailbox:1025
+  smtp_from: alerts@shop.example
+  # LEARNING SHORTCUT: the pretend mailbox has no encryption.
+  smtp_require_tls: false
+
+route:
+  receiver: on-call
+  # One email per problem, not one per copy of a service.
+  group_by: [alertname, service]
+  group_wait: 15s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: on-call
+    email_configs:
+      - to: on-call@shop.example
+        send_resolved: true
+
+# A service that is down also stops its work. One email about the cause is enough.
+inhibit_rules:
+  - source_matchers: [alertname = ServiceDown]
+    target_matchers: [alertname = MessagesAreNotSent]
+    equal: [service]
