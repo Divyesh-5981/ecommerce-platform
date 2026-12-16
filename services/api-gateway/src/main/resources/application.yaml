@@ -8,7 +8,6 @@ spring:
       connect-timeout: 500ms
       # Longer than the slowest answer Cart can give while it waits for Catalog.
       read-timeout: 5s
-      redirects: dont-follow
   cloud:
     gateway:
       server:
