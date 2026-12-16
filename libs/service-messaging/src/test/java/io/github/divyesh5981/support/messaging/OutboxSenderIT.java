@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 import io.github.divyesh5981.support.test.PostgresContainer;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -38,6 +39,7 @@ class OutboxSenderIT {
   @Autowired private OutboxSender sender;
   @Autowired private TransactionTemplate transaction;
   @Autowired private JdbcClient jdbc;
+  @Autowired private MeterRegistry metrics;
   @MockitoBean private KafkaTemplate<String, String> kafka;
   @MockitoBean private KafkaStart start;
 
@@ -81,6 +83,18 @@ class OutboxSenderIT {
   }
 
   @Test
+  void measuresHowLongTheOldestMessageHasBeenWaiting() {
+    assertThat(age()).isBetween(0.0, 60.0);
+    jdbc.sql("UPDATE outbox SET created_at = now() - interval '1 hour' WHERE body = ?")
+        .param(step(1))
+        .update();
+    assertThat(age()).isBetween(3600.0, 3660.0);
+
+    sender.sendWaitingMessages();
+    assertThat(age()).isZero();
+  }
+
+  @Test
   void leavesTheWorkToAnotherCopyThatIsAlreadySending() {
     transaction.executeWithoutResult(status -> {
       jdbc.sql("SELECT pg_advisory_xact_lock(?)")
@@ -114,4 +128,8 @@ class OutboxSenderIT {
 
   @SpringBootApplication
   static class TestApplication {}
+
+  private double age() {
+    return metrics.get("outbox.oldest.age").gauge().value();
+  }
 }

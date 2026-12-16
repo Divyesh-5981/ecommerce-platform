@@ -7,6 +7,7 @@ import io.github.divyesh5981.support.web.PageResponse;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -22,10 +23,12 @@ class OrderService {
 
   private final OrderRepository orders;
   private final Outbox outbox;
+  private final ApplicationEventPublisher events;
 
-  OrderService(OrderRepository orders, Outbox outbox) {
+  OrderService(OrderRepository orders, Outbox outbox, ApplicationEventPublisher events) {
     this.orders = orders;
     this.outbox = outbox;
+    this.events = events;
   }
 
   PageResponse<OrderSummary> list(CustomerId customer, int page, int size) {
@@ -100,8 +103,10 @@ class OrderService {
     tell(OrderTopics.ORDER_EVENTS, order, OrderCancelled.from(order));
   }
 
+  /** Every step of an order ends here: another service must act, and we write it down. */
   private void tell(String topic, CustomerOrder order, Object message) {
     outbox.add(topic, order.getId(), message);
+    events.publishEvent(new OrderMoved(order.getId(), order.getStatus(), order.getCancelReason()));
   }
 
   private CustomerOrder insert(CustomerOrder order) {

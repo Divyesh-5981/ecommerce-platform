@@ -1,0 +1,17 @@
+# Every service imports this file, so all of them are measured in the same way.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+        # /livez and /readyz on the main port. The management port could answer while that one hangs.
+        add-additional-paths: true
+  metrics:
+    distribution:
+      slo:
+        # Counts the requests below each limit, so Prometheus can tell how slow the slowest 5% are.
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2500ms,5s

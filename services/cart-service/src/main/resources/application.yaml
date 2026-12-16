@@ -2,7 +2,7 @@ spring:
   application:
     name: cart-service
   config:
-    import: classpath:token-checks.yaml,classpath:messaging.yaml
+    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:messaging.yaml
   data:
     redis:
       host: ${CART_REDIS_HOST:localhost}
@@ -23,14 +23,10 @@ server:
   shutdown: graceful
 
 management:
-  endpoints:
-    web:
-      exposure:
-        include: health
+  server:
+    port: 9082
   endpoint:
     health:
-      probes:
-        enabled: true
       group:
         readiness:
           include: readinessState,redis

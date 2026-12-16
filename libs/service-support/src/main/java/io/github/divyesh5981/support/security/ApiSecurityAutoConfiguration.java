@@ -29,6 +29,10 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @ConditionalOnWebApplication
 public class ApiSecurityAutoConfiguration {
 
+  // The metrics exist only on the management port, which nobody outside can reach.
+  private static final String[] HEALTH_AND_METRICS = {
+    "/livez", "/readyz", "/actuator/health/**", "/actuator/prometheus"
+  };
   private static final String[] API_DOCS = {
     "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"
   };
@@ -47,7 +51,7 @@ public class ApiSecurityAutoConfiguration {
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(requests -> {
           requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
-          requests.requestMatchers("/actuator/health/**").permitAll();
+          requests.requestMatchers(HEALTH_AND_METRICS).permitAll();
           requests.requestMatchers(API_DOCS).permitAll();
           service.define(requests);
           requests.anyRequest().denyAll();

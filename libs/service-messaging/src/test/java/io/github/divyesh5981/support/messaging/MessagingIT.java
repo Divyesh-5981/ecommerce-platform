@@ -8,6 +8,7 @@ import static org.awaitility.Awaitility.await;
 import io.github.divyesh5981.support.test.KafkaContainers;
 import io.github.divyesh5981.support.test.KafkaProbe;
 import io.github.divyesh5981.support.test.PostgresContainer;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -49,6 +50,7 @@ class MessagingIT {
   @Autowired private TransactionTemplate transaction;
   @Autowired private KafkaProbe kafka;
   @Autowired private JdbcClient jdbc;
+  @Autowired private MeterRegistry metrics;
   @Autowired private Receiver receiver;
   @Autowired private ConfigurableApplicationContext application;
 
@@ -111,6 +113,7 @@ class MessagingIT {
 
   @Test
   void setsAMessageAsideThatAlwaysFailsAndGoesOnWithTheNext() {
+    double before = metrics.get("messages.set.aside").counter().count();
     receiver.failNext(key, 4, new IllegalStateException("always"));
 
     send(UUID.randomUUID(), 1);
@@ -120,6 +123,7 @@ class MessagingIT {
         .extracting(ConsumerRecord::value)
         .containsExactly(ping(1));
     await().untilAsserted(() -> assertThat(receiver.handled(key)).containsExactly(2));
+    assertThat(metrics.get("messages.set.aside").counter().count()).isEqualTo(before + 1);
   }
 
   @Test

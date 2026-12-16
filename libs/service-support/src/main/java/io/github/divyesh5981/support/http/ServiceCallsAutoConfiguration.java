@@ -3,6 +3,8 @@ package io.github.divyesh5981.support.http;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.micrometer.tagged.TaggedCircuitBreakerMetrics;
+import io.micrometer.core.instrument.binder.MeterBinder;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -29,6 +31,11 @@ public class ServiceCallsAutoConfiguration {
             .recordExceptions(RestClientException.class)
             .ignoreExceptions(HttpClientErrorException.class)
             .build());
+  }
+
+  @Bean
+  MeterBinder circuitBreakerMetrics(CircuitBreakerRegistry circuitBreakers) {
+    return TaggedCircuitBreakerMetrics.ofCircuitBreakerRegistry(circuitBreakers);
   }
 
   @Bean

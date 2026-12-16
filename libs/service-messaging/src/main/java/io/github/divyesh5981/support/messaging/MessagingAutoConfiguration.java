@@ -1,6 +1,8 @@
 package io.github.divyesh5981.support.messaging;
 
 import io.github.divyesh5981.support.error.OutageDetector;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -51,14 +53,25 @@ public class MessagingAutoConfiguration {
   DefaultErrorHandler retryThenSetAside(
       KafkaTemplate<String, String> kafka,
       MessagingProperties messaging,
-      List<OutageDetector> outageDetectors) {
+      List<OutageDetector> outageDetectors,
+      MeterRegistry metrics) {
     var setAside =
         new DeadLetterPublishingRecoverer(
             kafka,
             (message, exception) ->
                 new TopicPartition(message.topic() + Topics.DEAD_LETTERS, ANY_PARTITION));
+    Counter setAsideCount =
+        Counter.builder("messages.set.aside")
+            .description("Messages that nobody could handle, now in a dead letter topic")
+            .register(metrics);
     long delay = messaging.retryDelay().toMillis();
-    var handler = new DefaultErrorHandler(setAside, new FixedBackOff(delay, RETRIES));
+    var handler =
+        new DefaultErrorHandler(
+            (message, exception) -> {
+              setAside.accept(message, exception);
+              setAsideCount.increment();
+            },
+            new FixedBackOff(delay, RETRIES));
     handler.addNotRetryableExceptions(MalformedMessageException.class);
     var untilItWorks = new FixedBackOff(delay, FixedBackOff.UNLIMITED_ATTEMPTS);
     handler.setBackOffFunction((message, exception) ->

@@ -1,5 +1,7 @@
 package io.github.divyesh5981.support.messaging;
 
+import io.github.divyesh5981.support.metrics.OldestWaiting;
+import io.micrometer.core.instrument.binder.MeterBinder;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration;
@@ -22,6 +24,12 @@ public class DatabaseMessagingAutoConfiguration {
   @Bean
   Outbox outbox(JdbcClient jdbc, JsonMapper json) {
     return new Outbox(jdbc, json);
+  }
+
+  @Bean
+  MeterBinder outboxMetrics(Outbox outbox) {
+    return OldestWaiting.gauge(
+        "outbox.oldest.age", "How long a message has been waiting to be sent", outbox::oldest);
   }
 
   @Bean

@@ -1,5 +1,8 @@
 package io.github.divyesh5981.support.messaging;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,5 +35,12 @@ public class Outbox {
             message.getClass().getSimpleName(),
             json.writeValueAsString(message))
         .update();
+  }
+
+  Optional<Instant> oldest() {
+    return jdbc.sql("SELECT created_at FROM outbox ORDER BY position LIMIT 1")
+        .query(OffsetDateTime.class)
+        .optional()
+        .map(OffsetDateTime::toInstant);
   }
 }

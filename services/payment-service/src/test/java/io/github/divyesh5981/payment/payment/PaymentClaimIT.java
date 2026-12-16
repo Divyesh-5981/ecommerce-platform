@@ -7,6 +7,7 @@ import io.github.divyesh5981.payment.payment.TakePayment.Amount;
 import io.github.divyesh5981.payment.support.IntegrationTest;
 import io.github.divyesh5981.support.messaging.Outbox;
 import io.github.divyesh5981.support.test.KafkaProbe;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -32,6 +33,7 @@ class PaymentClaimIT {
   @Autowired private JdbcClient jdbc;
   @Autowired private KafkaProbe kafka;
   @Autowired private Outbox outbox;
+  @Autowired private MeterRegistry metrics;
   @Autowired private TransactionTemplate transaction;
 
   private record NothingMoreBeforeThis() {}
@@ -94,6 +96,30 @@ class PaymentClaimIT {
         .extracting(KafkaProbe::typeOf)
         .containsExactly("PaymentSucceeded", "NothingMoreBeforeThis");
     assertThat(payments.claim(5)).isEmpty();
+  }
+
+  @Test
+  void measuresHowLongAPaymentWaitsAndWhetherAPersonMustLook() {
+    assertThat(measured("payments.oldest.pending.age")).isZero();
+    newPayment();
+    payments.claim(1);
+    jdbc.sql(
+            """
+            UPDATE payment SET created_at = now() - interval '21 hours',
+              first_attempt_at = now() - interval '21 hours', next_attempt_at = now()
+            """)
+        .update();
+    assertThat(measured("payments.oldest.pending.age")).isBetween(75_600.0, 75_660.0);
+    assertThat(measured("payments.needing.review")).isZero();
+
+    payments.claim(1);
+
+    assertThat(measured("payments.oldest.pending.age")).isZero();
+    assertThat(measured("payments.needing.review")).isEqualTo(1);
+  }
+
+  private double measured(String name) {
+    return metrics.get(name).gauge().value();
   }
 
   private UUID newPayment() {

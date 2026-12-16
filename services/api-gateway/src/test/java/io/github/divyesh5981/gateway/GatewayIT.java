@@ -173,7 +173,12 @@ class GatewayIT {
   }
 
   @ParameterizedTest
-  @CsvSource({"/api/v1/nothing-here, 404", "/actuator/env, 401", "/actuator/health, 200"})
+  @CsvSource({
+    "/api/v1/nothing-here, 404",
+    "/actuator/env, 401",
+    "/actuator/prometheus, 404",
+    "/readyz, 200"
+  })
   void doesNotForwardWhatItDoesNotKnow(String path, int status) {
     client.get().uri(path).exchange().expectStatus().isEqualTo(status);
 

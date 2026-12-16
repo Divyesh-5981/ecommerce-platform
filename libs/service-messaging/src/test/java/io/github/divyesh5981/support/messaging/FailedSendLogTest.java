@@ -2,6 +2,7 @@ package io.github.divyesh5981.support.messaging;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +19,7 @@ class FailedSendLogTest {
 
   private final ApplicationContextRunner service =
       new ApplicationContextRunner()
+          .withBean(SimpleMeterRegistry.class)
           .withPropertyValues("messaging.retry-delay=1s")
           .withConfiguration(
               AutoConfigurations.of(

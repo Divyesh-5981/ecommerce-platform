@@ -2,7 +2,7 @@ spring:
   application:
     name: catalog-service
   config:
-    import: classpath:token-checks.yaml
+    import: classpath:token-checks.yaml,classpath:monitoring.yaml
   datasource:
     url: ${CATALOG_DB_URL:jdbc:postgresql://localhost:5432/catalog}
     username: ${CATALOG_DB_USERNAME:catalog}
@@ -30,14 +30,10 @@ server:
   shutdown: graceful
 
 management:
-  endpoints:
-    web:
-      exposure:
-        include: health
+  server:
+    port: 9081
   endpoint:
     health:
-      probes:
-        enabled: true
       group:
         readiness:
           include: readinessState,db

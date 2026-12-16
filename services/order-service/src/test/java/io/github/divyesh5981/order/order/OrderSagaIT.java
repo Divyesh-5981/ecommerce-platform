@@ -11,6 +11,7 @@ import io.github.divyesh5981.order.support.Customer;
 import io.github.divyesh5981.order.support.FakeShop;
 import io.github.divyesh5981.order.support.IntegrationTest;
 import io.github.divyesh5981.support.test.KafkaProbe;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 /** Plays Inventory and Payment: gives their answers and looks at what Order asks next. */
@@ -29,6 +31,8 @@ class OrderSagaIT {
   @Autowired private RestTestClient client;
   @Autowired private FakeShop shop;
   @Autowired private KafkaProbe kafka;
+  @Autowired private MeterRegistry metrics;
+  @Autowired private JdbcClient jdbc;
 
   private Customer alice;
   private UUID order;
@@ -51,6 +55,7 @@ class OrderSagaIT {
 
   @Test
   void confirmsTheOrderOnceItIsPaidAndTellsEveryone() {
+    double before = decided("CONFIRMED");
     answer("StockReserved");
     waitUntil(OrderStatus.STOCK_RESERVED, null);
     assertThat(sent(OrderTopics.PAYMENT_COMMANDS, "TakePayment"))
@@ -68,6 +73,28 @@ class OrderSagaIT {
                     + "\"total\":{\"amount\":20.00,\"currency\":\"USD\"}}],"
                     + "\"total\":{\"amount\":20.00,\"currency\":\"USD\"}}")
                 .formatted(order, alice.id(), Customer.emailOf(alice.id()), LAMP));
+    await().untilAsserted(() -> assertThat(decided("CONFIRMED")).isEqualTo(before + 1));
+  }
+
+  @Test
+  void countsACancelledOrderByItsReason() {
+    double before = decided("OUT_OF_STOCK");
+
+    answerAndWait("StockRejected");
+
+    await().untilAsserted(() -> assertThat(decided("OUT_OF_STOCK")).isEqualTo(before + 1));
+  }
+
+  @Test
+  void measuresHowLongAnOrderWaitsUntilItIsDecided() {
+    jdbc.sql("DELETE FROM order_item WHERE order_id <> ?").param(order).update();
+    jdbc.sql("DELETE FROM orders WHERE id <> ?").param(order).update();
+    jdbc.sql("UPDATE orders SET created_at = now() - interval '1 hour'").update();
+    assertThat(oldestUndecidedAge()).isBetween(3600.0, 3660.0);
+
+    answerAndWait("StockRejected");
+
+    assertThat(oldestUndecidedAge()).isZero();
   }
 
   @Test
@@ -132,6 +159,14 @@ class OrderSagaIT {
     answer("PaymentSucceeded");
 
     kafka.waitFor(OrderTopics.PAYMENT_EVENTS + "-dlt", order, 1);
+  }
+
+  private double decided(String outcome) {
+    return metrics.get("orders.decided").tag("outcome", outcome).counter().count();
+  }
+
+  private double oldestUndecidedAge() {
+    return metrics.get("orders.oldest.undecided.age").gauge().value();
   }
 
   private void expectCancellationToldBecause(String reason) {

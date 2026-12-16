@@ -2,7 +2,7 @@ spring:
   application:
     name: notification-service
   config:
-    import: classpath:token-checks.yaml,classpath:messaging.yaml
+    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:messaging.yaml
   datasource:
     url: ${NOTIFICATIONS_DB_URL:jdbc:postgresql://localhost:5432/notifications}
     username: ${NOTIFICATIONS_DB_USERNAME:notifications}
@@ -27,14 +27,10 @@ server:
   shutdown: graceful
 
 management:
-  endpoints:
-    web:
-      exposure:
-        include: health
+  server:
+    port: 9086
   endpoint:
     health:
-      probes:
-        enabled: true
       group:
         readiness:
           include: readinessState,db
