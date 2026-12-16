@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.divyesh5981.payment.PaymentTopics;
 import io.github.divyesh5981.payment.payment.TakePayment.Amount;
 import io.github.divyesh5981.payment.support.IntegrationTest;
+import io.github.divyesh5981.support.messaging.Outbox;
 import io.github.divyesh5981.support.test.KafkaProbe;
 import java.math.BigDecimal;
 import java.util.List;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Plays several copies of the service. The job itself is switched off, so nobody else claims. */
 @IntegrationTest
@@ -29,6 +31,10 @@ class PaymentClaimIT {
   @Autowired private PaymentService payments;
   @Autowired private JdbcClient jdbc;
   @Autowired private KafkaProbe kafka;
+  @Autowired private Outbox outbox;
+  @Autowired private TransactionTemplate transaction;
+
+  private record NothingMoreBeforeThis() {}
 
   @BeforeEach
   void startWithoutPayments() {
@@ -81,10 +87,12 @@ class PaymentClaimIT {
     payments.succeeded(id, "ch_1");
     payments.refused(id);
     payments.tryLater(id);
+    transaction.executeWithoutResult(
+        status -> outbox.add(PaymentTopics.EVENTS, order, new NothingMoreBeforeThis()));
 
-    assertThat(kafka.waitFor(PaymentTopics.EVENTS, order, 1))
+    assertThat(kafka.waitFor(PaymentTopics.EVENTS, order, 2))
         .extracting(KafkaProbe::typeOf)
-        .containsExactly("PaymentSucceeded");
+        .containsExactly("PaymentSucceeded", "NothingMoreBeforeThis");
     assertThat(payments.claim(5)).isEmpty();
   }
 
