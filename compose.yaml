@@ -39,6 +39,8 @@ services:
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?copy .env.example to .env first}
       INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?copy .env.example to .env first}
       ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD:?copy .env.example to .env first}
+      PAYMENTS_DB_PASSWORD: ${PAYMENTS_DB_PASSWORD:?copy .env.example to .env first}
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?copy .env.example to .env first}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -133,6 +135,26 @@ services:
       timeout: 3s
       start_period: 60s
       retries: 10
+
+  payment-provider:
+    image: wiremock/wiremock:3.13.3
+    restart: unless-stopped
+    # LEARNING SHORTCUT: plays a provider such as Stripe, with fixed answers. No money moves.
+    command: --disable-banner --max-request-journal-entries 1000
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ./docker/payment-provider/mappings:/home/wiremock/mappings:ro
+    mem_limit: 512m
+
+  mailbox:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    # LEARNING SHORTCUT: takes every email and delivers none. Read them at http://localhost:8025.
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    mem_limit: 128m
 
   catalog-service:
     <<: *java-service

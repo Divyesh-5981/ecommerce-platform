@@ -24,3 +24,5 @@ SQL
 create_database catalog "$CATALOG_DB_PASSWORD"
 create_database inventory "$INVENTORY_DB_PASSWORD"
 create_database orders "$ORDERS_DB_PASSWORD"
+create_database payments "$PAYMENTS_DB_PASSWORD"
+create_database notifications "$NOTIFICATIONS_DB_PASSWORD"

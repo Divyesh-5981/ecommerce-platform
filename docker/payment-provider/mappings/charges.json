@@ -1,0 +1,66 @@
+{
+  "mappings": [
+    {
+      "name": "A card that works",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/charges",
+        "headers": {
+          "Authorization": { "matches": "Bearer .+" },
+          "Idempotency-Key": { "matches": ".+" }
+        },
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.paymentMethod == 'pm_card_visa')]" }]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"id\": \"ch_{{request.headers.Idempotency-Key}}\"}",
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "A card that the bank refuses",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/charges",
+        "headers": {
+          "Authorization": { "matches": "Bearer .+" },
+          "Idempotency-Key": { "matches": ".+" }
+        },
+        "bodyPatterns": [
+          { "matchesJsonPath": "$[?(@.paymentMethod == 'pm_card_visa_chargeDeclined')]" }
+        ]
+      },
+      "response": {
+        "status": 402,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"code\": \"card_declined\"}"
+      }
+    },
+    {
+      "name": "A payment method that does not exist",
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/charges",
+        "headers": {
+          "Authorization": { "matches": "Bearer .+" },
+          "Idempotency-Key": { "matches": ".+" }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"code\": \"unknown_payment_method\"}"
+      }
+    },
+    {
+      "name": "No API key or no idempotency key",
+      "priority": 10,
+      "request": { "method": "POST", "urlPath": "/v1/charges" },
+      "response": { "status": 401 }
+    }
+  ]
+}

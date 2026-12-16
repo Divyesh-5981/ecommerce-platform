@@ -157,6 +157,13 @@
       "realmRoles": [
         "admin"
       ]
+    },
+    {
+      "username": "service-account-smoke-customer",
+      "email": "smoke-customer@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "serviceAccountClientId": "smoke-customer"
     }
   ]
 }
