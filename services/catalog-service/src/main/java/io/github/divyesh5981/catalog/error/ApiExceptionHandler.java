@@ -1,0 +1,104 @@
+package io.github.divyesh5981.catalog.error;
+
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+@RestControllerAdvice
+class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+
+  private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+  private static final String CODE = "code";
+
+  @ExceptionHandler
+  ProblemDetail handleExpected(CatalogException exception) {
+    return problem(exception.code(), exception.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail handleUnexpected(Exception exception) {
+    log.error("Unexpected failure", exception);
+    return problem(ErrorCode.INTERNAL_ERROR, "Something went wrong on our side");
+  }
+
+  @Override
+  protected ResponseEntity<Object> handleMethodArgumentNotValid(
+      MethodArgumentNotValidException exception,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    List<FieldProblem> problems =
+        exception.getAllErrors().stream()
+            .map(error ->
+                new FieldProblem(
+                    error instanceof FieldError field ? field.getField() : error.getObjectName(),
+                    error.getDefaultMessage()))
+            .toList();
+    return validationFailed(exception, problems, headers, request);
+  }
+
+  @Override
+  protected ResponseEntity<Object> handleHandlerMethodValidationException(
+      HandlerMethodValidationException exception,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    List<FieldProblem> problems =
+        exception.getParameterValidationResults().stream()
+            .flatMap(result ->
+                result.getResolvableErrors().stream()
+                    .map(error ->
+                        new FieldProblem(
+                            result.getMethodParameter().getParameterName(),
+                            error.getDefaultMessage())))
+            .toList();
+    return validationFailed(exception, problems, headers, request);
+  }
+
+  @Override
+  protected ResponseEntity<Object> handleExceptionInternal(
+      Exception exception,
+      Object body,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    ResponseEntity<Object> response =
+        super.handleExceptionInternal(exception, body, headers, status, request);
+    if (response != null && response.getBody() instanceof ProblemDetail problem) {
+      addCodeIfMissing(problem);
+    }
+    return response;
+  }
+
+  private ResponseEntity<Object> validationFailed(
+      Exception exception, List<FieldProblem> problems, HttpHeaders headers, WebRequest request) {
+    ProblemDetail problem = problem(ErrorCode.VALIDATION_FAILED, "Request validation failed");
+    problem.setProperty("errors", problems);
+    return handleExceptionInternal(
+        exception, problem, headers, ErrorCode.VALIDATION_FAILED.status(), request);
+  }
+
+  private static ProblemDetail problem(ErrorCode code, String detail) {
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(code.status(), detail);
+    problem.setProperty(CODE, code.name());
+    return problem;
+  }
+
+  private static void addCodeIfMissing(ProblemDetail problem) {
+    if (problem.getProperties() == null || !problem.getProperties().containsKey(CODE)) {
+      problem.setProperty(CODE, HttpStatus.valueOf(problem.getStatus()).name());
+    }
+  }
+}
