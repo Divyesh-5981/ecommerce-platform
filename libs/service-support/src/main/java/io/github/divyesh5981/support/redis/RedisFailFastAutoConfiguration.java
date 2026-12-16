@@ -4,6 +4,8 @@ import io.github.divyesh5981.support.error.OutageDetector;
 import io.lettuce.core.ClientOptions.DisconnectedBehavior;
 import io.lettuce.core.RedisCommandExecutionException;
 import io.lettuce.core.RedisException;
+import java.util.Objects;
+import java.util.stream.Stream;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration;
@@ -28,8 +30,13 @@ public class RedisFailFastAutoConfiguration {
   @Bean
   OutageDetector redisOutageDetector() {
     return exception ->
-        exception instanceof RedisSystemException
-            && exception.getCause() instanceof RedisException cause
-            && !(cause instanceof RedisCommandExecutionException);
+        Stream.iterate((Throwable) exception, Objects::nonNull, Throwable::getCause)
+            .anyMatch(RedisFailFastAutoConfiguration::isUnreachable);
+  }
+
+  private static boolean isUnreachable(Throwable exception) {
+    return exception instanceof RedisSystemException
+        && exception.getCause() instanceof RedisException cause
+        && !(cause instanceof RedisCommandExecutionException);
   }
 }

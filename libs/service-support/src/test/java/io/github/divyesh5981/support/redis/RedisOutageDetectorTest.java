@@ -19,6 +19,13 @@ class RedisOutageDetectorTest {
   }
 
   @Test
+  void seesItAlsoInsideAnotherFailureAsKafkaReportsIt() {
+    var lost = wrap(new RedisException("Currently not connected"));
+
+    assertThat(detector.isOutage(new IllegalStateException("Listener failed", lost))).isTrue();
+  }
+
+  @Test
   void seesAnErrorAnswerAsABug() {
     assertThat(detector.isOutage(wrap(new RedisCommandExecutionException("WRONGTYPE")))).isFalse();
   }

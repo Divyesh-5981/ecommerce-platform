@@ -1,1 +1,2 @@
 io.github.divyesh5981.support.messaging.MessagingAutoConfiguration
+io.github.divyesh5981.support.messaging.DatabaseMessagingAutoConfiguration
