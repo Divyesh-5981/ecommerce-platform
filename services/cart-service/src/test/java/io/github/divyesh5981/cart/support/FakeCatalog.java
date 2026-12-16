@@ -9,6 +9,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import com.github.tomakehurst.wiremock.http.Fault;
 import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import java.time.Duration;
 import java.util.UUID;
@@ -36,6 +37,19 @@ public class FakeCatalog {
 
   public void answersAfter(Duration delay) {
     alwaysReturns(okJson("[]").withFixedDelay(Math.toIntExact(delay.toMillis())));
+  }
+
+  /** Sends a small piece every 500 ms, so no single wait is long but the whole answer is. */
+  public void answersDropByDrop(String product) {
+    alwaysReturns(okJson("[" + product + "]").withChunkedDribbleDelay(10, 5_000));
+  }
+
+  public void answersWithSomethingUnreadable() {
+    alwaysReturns(okJson("[{"));
+  }
+
+  public void breaksTheConnectionHalfway() {
+    alwaysReturns(aResponse().withFault(Fault.MALFORMED_RESPONSE_CHUNK));
   }
 
   public void failsOnceAndThenSells(String product) {

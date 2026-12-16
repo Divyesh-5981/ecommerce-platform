@@ -71,6 +71,29 @@ class CatalogTroubleIT {
   }
 
   @Test
+  void doesNotWaitForAnAnswerThatArrivesDropByDrop() {
+    catalog.answersDropByDrop(LAMP_JSON);
+    Instant start = Instant.now();
+
+    assertThat(carts.view(customer).pricesAvailable()).isFalse();
+    assertThat(Duration.between(start, Instant.now())).isLessThan(Duration.ofMillis(2_500));
+  }
+
+  @Test
+  void showsTheCartWithoutPricesWhenTheAnswerIsUnreadable() {
+    catalog.answersWithSomethingUnreadable();
+
+    assertThat(carts.view(customer).pricesAvailable()).isFalse();
+  }
+
+  @Test
+  void showsTheCartWithoutPricesWhenTheConnectionBreaksHalfway() {
+    catalog.breaksTheConnectionHalfway();
+
+    assertThat(carts.view(customer).pricesAvailable()).isFalse();
+  }
+
+  @Test
   void refusesANewProductButStillChangesAKnownOneWhenCatalogIsDown() {
     catalog.answersWith(503);
 

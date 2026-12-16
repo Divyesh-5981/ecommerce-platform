@@ -9,8 +9,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.core.retry.RetryTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
 
 @Component
 public class CatalogProducts {
@@ -37,9 +37,9 @@ public class CatalogProducts {
     try {
       return retry.invoke(() -> circuitBreaker.executeSupplier(() -> client.lookup(ids))).stream()
           .collect(Collectors.toMap(CatalogProduct::id, Function.identity()));
-    } catch (CallNotPermittedException
-        | ResourceAccessException
-        | HttpServerErrorException exception) {
+    } catch (HttpClientErrorException ourMistake) {
+      throw ourMistake;
+    } catch (CallNotPermittedException | RestClientException exception) {
       throw new CatalogUnavailableException(exception);
     }
   }
