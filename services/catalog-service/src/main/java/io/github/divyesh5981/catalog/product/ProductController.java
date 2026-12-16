@@ -5,7 +5,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.net.URI;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +39,14 @@ class ProductController {
       @RequestParam(defaultValue = "0") @Min(0) @Max(1_000) int page,
       @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
     return products.list(category, page, size);
+  }
+
+  /**
+   * Leaves out products that do not exist or are archived, so the caller can see what is missing.
+   */
+  @GetMapping("/lookup")
+  List<ProductResponse> lookup(@RequestParam @Size(min = 1, max = 50) Set<UUID> ids) {
+    return products.lookup(ids);
   }
 
   @GetMapping("/{id}")

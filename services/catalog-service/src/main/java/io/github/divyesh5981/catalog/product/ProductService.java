@@ -2,6 +2,8 @@ package io.github.divyesh5981.catalog.product;
 
 import io.github.divyesh5981.catalog.category.CategoryService;
 import io.github.divyesh5981.catalog.web.PageResponse;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -37,6 +39,12 @@ class ProductService {
             : products.findByStatusAndCategory(
                 ProductStatus.ACTIVE, categories.requireBySlug(categorySlug), pageable);
     return PageResponse.from(found.map(ProductResponse::from));
+  }
+
+  List<ProductResponse> lookup(Set<UUID> ids) {
+    return products.findByStatusAndIdInOrderById(ProductStatus.ACTIVE, ids).stream()
+        .map(ProductResponse::from)
+        .toList();
   }
 
   ProductResponse find(UUID id) {
