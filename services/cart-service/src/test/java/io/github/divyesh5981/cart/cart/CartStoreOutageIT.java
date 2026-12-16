@@ -1,7 +1,12 @@
 package io.github.divyesh5981.cart.cart;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.redis.testcontainers.RedisContainer;
 import io.github.divyesh5981.cart.support.IntegrationTest;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
@@ -30,6 +35,12 @@ class CartStoreOutageIT {
         .expectBody()
         .jsonPath("$.code")
         .isEqualTo("TEMPORARILY_UNAVAILABLE");
+
+    Instant start = Instant.now();
+    IntStream.range(0, 10).forEach(i -> view().expectStatus().isEqualTo(503));
+    assertThat(Duration.between(start, Instant.now()))
+        .as("ten requests that fail at once, instead of waiting 500 ms each")
+        .isLessThan(Duration.ofSeconds(2));
   }
 
   private ResponseSpec view() {

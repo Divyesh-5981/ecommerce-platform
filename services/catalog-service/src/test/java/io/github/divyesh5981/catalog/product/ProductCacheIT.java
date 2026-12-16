@@ -6,7 +6,9 @@ import io.github.divyesh5981.catalog.category.CategoryService;
 import io.github.divyesh5981.catalog.support.IntegrationTest;
 import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.transaction.ConfigurableTransactionManager;
+import org.springframework.transaction.TransactionExecution;
+import org.springframework.transaction.TransactionExecutionListener;
 
 @IntegrationTest
 class ProductCacheIT {
@@ -23,6 +28,7 @@ class ProductCacheIT {
   @Autowired private CategoryService categories;
   @Autowired private JdbcClient jdbc;
   @Autowired private StringRedisTemplate redis;
+  @Autowired private ConfigurableTransactionManager transactions;
 
   private UUID id;
 
@@ -46,20 +52,31 @@ class ProductCacheIT {
 
   @Test
   void forgetsTheProductWhenItIsUpdated() {
-    client
-        .put()
-        .uri("/api/v1/products/{id}", id)
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(
-            """
-            {"version": 0, "name": "New name", "description": "",
-             "price": {"amount": 10, "currency": "USD"}, "category": "home"}
-            """)
-        .exchange()
-        .expectStatus()
-        .isOk();
+    renameThroughTheApi();
 
     assertThat(nameOfProduct()).isEqualTo("New name");
+  }
+
+  /** Removed any earlier, another request could read the old product and store it again. */
+  @Test
+  void forgetsTheProductOnlyAfterTheChangeIsCommitted() {
+    AtomicBoolean cachedDuringCommit = new AtomicBoolean();
+    var listenersBefore = List.copyOf(transactions.getTransactionExecutionListeners());
+    transactions.addListener(
+        new TransactionExecutionListener() {
+          @Override
+          public void beforeCommit(TransactionExecution transaction) {
+            cachedDuringCommit.set(redis.hasKey("products-v1::" + id));
+          }
+        });
+    try {
+      renameThroughTheApi();
+    } finally {
+      transactions.setTransactionExecutionListeners(listenersBefore);
+    }
+
+    assertThat(cachedDuringCommit).isTrue();
+    assertThat(redis.hasKey("products-v1::" + id)).isFalse();
   }
 
   @Test
@@ -85,6 +102,21 @@ class ProductCacheIT {
         .expectBody()
         .jsonPath("$[0].name")
         .isEqualTo("Changed in the database");
+  }
+
+  private void renameThroughTheApi() {
+    client
+        .put()
+        .uri("/api/v1/products/{id}", id)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(
+            """
+            {"version": 0, "name": "New name", "description": "",
+             "price": {"amount": 10, "currency": "USD"}, "category": "home"}
+            """)
+        .exchange()
+        .expectStatus()
+        .isOk();
   }
 
   private void renameBehindTheServicesBack() {
