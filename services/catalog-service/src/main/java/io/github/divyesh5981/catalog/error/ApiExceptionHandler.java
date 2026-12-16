@@ -3,6 +3,7 @@ package io.github.divyesh5981.catalog.error;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -25,6 +26,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler
   ProblemDetail handleExpected(CatalogException exception) {
     return problem(exception.code(), exception.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail handleConcurrentUpdate(OptimisticLockingFailureException exception) {
+    log.info("Refused a concurrent update: {}", exception.getMessage());
+    return problem(
+        ErrorCode.CONCURRENT_UPDATE, "Someone else changed this first. Reload it and try again");
   }
 
   @ExceptionHandler

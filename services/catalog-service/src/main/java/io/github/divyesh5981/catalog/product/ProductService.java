@@ -3,6 +3,8 @@ package io.github.divyesh5981.catalog.product;
 import io.github.divyesh5981.catalog.category.CategoryService;
 import io.github.divyesh5981.catalog.web.PageResponse;
 import java.util.UUID;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +18,8 @@ class ProductService {
 
   // Names repeat, so the id breaks ties. Without it a product could appear on two pages.
   private static final Sort BY_NAME = Sort.by("name", "id");
+
+  private static final String UNIQUE_SKU = "uk_product_sku";
 
   private final ProductRepository products;
   private final CategoryService categories;
@@ -37,6 +41,56 @@ class ProductService {
 
   ProductResponse find(UUID id) {
     return ProductResponse.from(requireActive(id));
+  }
+
+  @Transactional
+  ProductResponse create(CreateProductRequest request) {
+    Product product =
+        new Product(
+            request.sku(),
+            request.name(),
+            request.description(),
+            request.price().toMoney(),
+            categories.requireBySlug(request.category()));
+    return ProductResponse.from(insert(product));
+  }
+
+  @Transactional
+  ProductResponse update(UUID id, UpdateProductRequest request) {
+    Product product = requireActive(id);
+    if (product.getVersion() != request.version()) {
+      throw new OutdatedProductException(request.version(), product.getVersion());
+    }
+    product.describe(
+        request.name(),
+        request.description(),
+        request.price().toMoney(),
+        categories.requireBySlug(request.category()));
+    // Flushing here gives the response the new version and catches an edit made since the check.
+    products.flush();
+    return ProductResponse.from(product);
+  }
+
+  @Transactional
+  void archive(UUID id) {
+    products.findById(id).orElseThrow(ProductNotFoundException::new).archive();
+  }
+
+  // Checking for the SKU first would leave a gap between check and insert. The constraint has none.
+  private Product insert(Product product) {
+    try {
+      return products.saveAndFlush(product);
+    } catch (DataIntegrityViolationException exception) {
+      if (violatesUniqueSku(exception)) {
+        throw new DuplicateSkuException(exception);
+      }
+      throw exception;
+    }
+  }
+
+  private static boolean violatesUniqueSku(DataIntegrityViolationException exception) {
+    return exception.getCause() instanceof ConstraintViolationException violation
+        && UNIQUE_SKU.equals(violation.getConstraintName());
   }
 
   private Product requireActive(UUID id) {
