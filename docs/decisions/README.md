@@ -1,0 +1,12 @@
+# Decisions
+
+One short record per important choice. We do not rewrite old records. If we change our mind, we add a new one that replaces the old.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-microservices.md) | Microservices instead of a monolith | Accepted |
+| [0002](0002-keycloak-for-login.md) | Keycloak instead of our own login service | Accepted |
+| [0003](0003-one-repo-with-maven.md) | One repository, built with Maven | Accepted |
+| [0004](0004-postgresql-18.md) | PostgreSQL 18, not 19 | Accepted |
+| [0005](0005-api-version-in-path.md) | API version in the URL path | Accepted |
+| [0006](0006-platform-versions.md) | Java 25 and Spring Boot 4.2 | Accepted |
