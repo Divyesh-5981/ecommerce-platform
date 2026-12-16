@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: classpath:token-checks.yaml
+  http:
+    clients:
+      connect-timeout: 500ms
+      # Longer than the slowest answer Cart can give while it waits for Catalog.
+      read-timeout: 5s
+      redirects: dont-follow
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: catalog
+              uri: ${CATALOG_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/*/products/**,/api/*/categories/**
+            - id: cart
+              uri: ${CART_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/*/cart/**
+            - id: catalog-docs
+              uri: ${CATALOG_URL:http://localhost:8081}
+              predicates:
+                - Path=/docs/catalog
+              filters:
+                - SetPath=/v3/api-docs
+            - id: cart-docs
+              uri: ${CART_URL:http://localhost:8082}
+              predicates:
+                - Path=/docs/cart
+              filters:
+                - SetPath=/v3/api-docs
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Catalog
+        url: /docs/catalog
+      - name: Cart
+        url: /docs/cart
+
+server:
+  port: 8000
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

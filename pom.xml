@@ -21,6 +21,7 @@
     <module>libs/service-test-support</module>
     <module>services/catalog-service</module>
     <module>services/cart-service</module>
+    <module>services/api-gateway</module>
   </modules>
 
   <properties>
@@ -33,6 +34,7 @@
     <pmd.version>7.30.0</pmd.version>
     <resilience4j.version>2.4.0</resilience4j.version>
     <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
     <springdoc.version>3.3.0</springdoc.version>
     <testcontainers-redis.version>3.0.1</testcontainers-redis.version>
     <wiremock.version>3.13.3</wiremock.version>
@@ -40,6 +42,13 @@
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
       <dependency>
         <groupId>io.github.divyesh5981</groupId>
         <artifactId>service-support</artifactId>
