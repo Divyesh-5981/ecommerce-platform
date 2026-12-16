@@ -37,6 +37,8 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?copy .env.example to .env first}
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?copy .env.example to .env first}
+      ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD:?copy .env.example to .env first}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -68,6 +70,41 @@ services:
     volumes:
       - cart-data:/data
     healthcheck: *redis-health
+
+  kafka:
+    image: apache/kafka:4.4.0
+    restart: unless-stopped
+    # LEARNING SHORTCUT: one broker, so every message has one copy. Production uses three.
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: CONTROLLER://:9093,INSIDE://:19092,OUTSIDE://:9092
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka:19092,OUTSIDE://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # A typing mistake in a topic name should fail, not create a new topic.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:19092", "--list"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 10
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.3
@@ -154,3 +191,4 @@ services:
 volumes:
   postgres-data:
   cart-data:
+  kafka-data:
