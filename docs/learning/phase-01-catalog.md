@@ -136,6 +136,6 @@ Before this test the service answered 500 in an outage, and nothing restarted it
 
 ## Known limits
 
-- `LEARNING SHORTCUT`: anyone who can reach the service can change products. Phase 3 adds login and roles.
-- `/api/1/products` works as well as `/api/v1/products`, because Spring reads both as version 1. Access rules in Phase 3 must cover both.
+- Anyone who could reach the service could change products. Fixed in Phase 3.
+- `/api/1/products` works as well as `/api/v1/products`, because Spring reads both as version 1. The access rules from Phase 3 cover both.
 - Every list request also counts all matching rows. That is fine for thousands of products, not for many millions.

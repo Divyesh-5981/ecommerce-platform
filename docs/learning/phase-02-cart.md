@@ -96,7 +96,7 @@ We also removed nine protections one at a time in a copy of the code. Seven were
 
 ## Known limits
 
-- `LEARNING SHORTCUT`: the customer comes from an `X-Customer-Id` header, so anyone can read any cart. Phase 3 takes it from the login token.
+- The customer came from an `X-Customer-Id` header, so anyone could read any cart. Fixed in Phase 3.
 - Each copy of Cart has its own breaker. With ten copies, each must find out by itself that Catalog is down.
 - If a popular product leaves the cache, many requests can ask the database for it together. This is called a **cache stampede**. For us it is one fast query, so we leave it.
 - If Catalog runs more than 800 ms for healthy requests, customers lose prices although nothing is broken. Phase 6 adds the metrics to see that.

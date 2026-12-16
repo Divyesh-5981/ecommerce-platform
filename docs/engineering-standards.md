@@ -24,6 +24,7 @@ When the same correction comes up twice, it moves up this list.
 | Features do not reach into each other's internals | Package-private classes, and an ArchUnit test | 1.4 |
 | No `Thread.sleep` in application code or tests | ArchUnit test | 1.4 |
 | Every error uses the same format | Integration tests | 1.5 |
+| An endpoint is closed until a rule opens it, also for admins | `AccessIT` | 3.2 |
 | Losing the cache never breaks a request | `ProductCacheOutageIT` | 2.3 |
 | Containers do not run as root | The pipeline inspects the built image | 1.11 |
 | No secrets in git | `.env` is ignored, and the pipeline scans for secrets | 1.11 |

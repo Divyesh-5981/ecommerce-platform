@@ -1,5 +1,7 @@
 # Phase 3: Login and gateway
 
+**Status:** Done, 16 December 2026. [What we learned](../learning/phase-03-login-and-gateway.md)
+
 **Goal:** customers log in, admins are the only ones who change products, and the outside world reaches only one address.
 
 **Design:** [login-and-gateway.md](../architecture/login-and-gateway.md)

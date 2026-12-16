@@ -17,4 +17,4 @@
 
 ## Not in this phase
 
-Login. Until Phase 3 the customer is named by a request header. Stock checks come in Phase 4.
+Login. Until Phase 3 the customer was named by a request header. Stock checks come in Phase 4.
