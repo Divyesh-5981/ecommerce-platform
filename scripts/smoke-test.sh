@@ -17,7 +17,8 @@ expect() {
   local expected=$1 method=$2 url=$3 json=${4:-}
   local actual
   actual=$(curl -sS -o "$BODY" -w '%{http_code}' -X "$method" "$url" \
-    -H 'Content-Type: application/json' ${TOKEN:+-H "Authorization: Bearer $TOKEN"} ${json:+--data "$json"})
+    -H 'Content-Type: application/json' ${TOKEN:+-H "Authorization: Bearer $TOKEN"} ${KEY:+-H "Idempotency-Key: $KEY"} \
+    ${json:+--data "$json"})
   if [[ $actual != "$expected" ]]; then
     printf 'FAIL  %s %s: expected %s, got %s\n%s\n' "$method" "$url" "$expected" "$actual" "$(cat "$BODY")"
     exit 1
@@ -30,6 +31,17 @@ expect_body() {
     printf 'FAIL  the answer does not contain %s\n%s\n' "$1" "$(cat "$BODY")"
     exit 1
   fi
+}
+
+# Inventory decides a moment later, so we look again until the order is no longer pending.
+expect_order_to_become() {
+  for _ in {1..50}; do
+    curl -sS -o "$BODY" "$SHOP/api/v1/orders/$order" -H "Authorization: Bearer $TOKEN"
+    grep -qF '"status":"PENDING"' "$BODY" || break
+    sleep 0.2
+  done
+  expect_body "\"status\":\"$1\""
+  printf 'ok    the order becomes %s\n' "$1"
 }
 
 log_in() {
@@ -48,8 +60,11 @@ echo "Without a login"
 TOKEN=
 expect 200 GET "$SHOP/docs/catalog"
 expect 200 GET "$SHOP/docs/cart"
+expect 200 GET "$SHOP/docs/inventory"
+expect 200 GET "$SHOP/docs/order"
 expect 200 GET "$SHOP/api/v1/products"
 expect 401 GET "$SHOP/api/v1/cart"
+expect 401 GET "$SHOP/api/v1/orders"
 expect 401 POST "$SHOP/api/v1/products" "$(product "\"sku\": \"$SKU\"" 19.99)"
 
 echo "As a customer"
@@ -77,7 +92,31 @@ expect 204 PUT "$SHOP/api/v1/cart/items/$id" '{"quantity": 2}'
 expect 404 PUT "$SHOP/api/v1/cart/items/00000000-0000-0000-0000-000000000000" '{"quantity": 1}'
 expect 200 GET "$SHOP/api/v1/cart"
 expect_body '"totals":[{"amount":49.00,"currency":"USD"}]'
+
+echo "Order and Inventory"
+expect 403 PUT "$SHOP/api/v1/stock/$id" '{"onHand": 3}'
 TOKEN=$admin
+expect 200 PUT "$SHOP/api/v1/stock/$id" '{"onHand": 3}'
+TOKEN=$customer
+KEY="smoke-$SKU-first"
+expect 409 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 48.00, "currency": "USD"}}'
+expect 202 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 49.00, "currency": "USD"}}'
+order=$(sed -E 's/^\{"id":"([^"]+)".*/\1/' "$BODY")
+expect_order_to_become STOCK_RESERVED
+expect 202 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 49.00, "currency": "USD"}}'
+expect_body "\"id\":\"$order\""
+KEY="smoke-$SKU-second"
+expect 202 POST "$SHOP/api/v1/orders" '{"expectedTotal": {"amount": 49.00, "currency": "USD"}}'
+order=$(sed -E 's/^\{"id":"([^"]+)".*/\1/' "$BODY")
+KEY=
+expect_order_to_become CANCELLED
+expect_body '"cancelReason":"OUT_OF_STOCK"'
+expect 200 GET "$SHOP/api/v1/orders?size=2"
+TOKEN=$admin
+expect 200 GET "$SHOP/api/v1/stock/$id"
+expect_body '"reserved":2,"free":1'
+
+echo "A product that is no longer sold"
 expect 204 DELETE "$SHOP/api/v1/products/$id"
 TOKEN=$customer
 expect 404 GET "$SHOP/api/v1/products/$id"

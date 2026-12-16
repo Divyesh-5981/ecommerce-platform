@@ -171,6 +171,48 @@ services:
       <<: *readiness
       test: ["CMD", "bash", "/check-readiness.sh", "8082"]
 
+  inventory-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: docker/java-service.Dockerfile
+      args:
+        SERVICE: inventory-service
+    environment:
+      <<: *token-checks
+      INVENTORY_DB_URL: jdbc:postgresql://postgres:5432/inventory
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD}
+      # Not listed under depends_on, because the service must also work while Kafka is down.
+      KAFKA_SERVERS: kafka:19092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *readiness
+      test: ["CMD", "bash", "/check-readiness.sh", "8083"]
+
+  order-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: docker/java-service.Dockerfile
+      args:
+        SERVICE: order-service
+    environment:
+      <<: *token-checks
+      ORDERS_DB_URL: jdbc:postgresql://postgres:5432/orders
+      ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD}
+      CART_URL: http://cart-service:8082
+      CATALOG_URL: http://catalog-service:8081
+      # Not listed under depends_on, because the service must also work while Kafka is down.
+      KAFKA_SERVERS: kafka:19092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *readiness
+      test: ["CMD", "bash", "/check-readiness.sh", "8084"]
+
   api-gateway:
     <<: *java-service
     build:
@@ -182,6 +224,8 @@ services:
       <<: *token-checks
       CATALOG_URL: http://catalog-service:8081
       CART_URL: http://cart-service:8082
+      INVENTORY_URL: http://inventory-service:8083
+      ORDER_URL: http://order-service:8084
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

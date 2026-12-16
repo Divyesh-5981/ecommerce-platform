@@ -6,7 +6,7 @@ spring:
   http:
     clients:
       connect-timeout: 500ms
-      # Longer than the slowest answer Cart can give while it waits for Catalog.
+      # Longer than the slowest answer Order can give while it waits for Cart and Catalog.
       read-timeout: 5s
   cloud:
     gateway:
@@ -21,6 +21,14 @@ spring:
               uri: ${CART_URL:http://localhost:8082}
               predicates:
                 - Path=/api/*/cart/**
+            - id: inventory
+              uri: ${INVENTORY_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/*/stock/**
+            - id: order
+              uri: ${ORDER_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/*/orders/**
             - id: catalog-docs
               uri: ${CATALOG_URL:http://localhost:8081}
               predicates:
@@ -33,6 +41,18 @@ spring:
                 - Path=/docs/cart
               filters:
                 - SetPath=/v3/api-docs
+            - id: inventory-docs
+              uri: ${INVENTORY_URL:http://localhost:8083}
+              predicates:
+                - Path=/docs/inventory
+              filters:
+                - SetPath=/v3/api-docs
+            - id: order-docs
+              uri: ${ORDER_URL:http://localhost:8084}
+              predicates:
+                - Path=/docs/order
+              filters:
+                - SetPath=/v3/api-docs
 
 springdoc:
   swagger-ui:
@@ -41,6 +61,10 @@ springdoc:
         url: /docs/catalog
       - name: Cart
         url: /docs/cart
+      - name: Inventory
+        url: /docs/inventory
+      - name: Order
+        url: /docs/order
 
 server:
   port: 8000

@@ -7,7 +7,7 @@
     "realm": [
       {
         "name": "admin",
-        "description": "May change products"
+        "description": "May change products and stock"
       }
     ]
   },

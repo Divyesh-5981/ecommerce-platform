@@ -37,6 +37,8 @@ class GatewayIT {
 
   private static final WireMockServer CATALOG = start();
   private static final WireMockServer CART = start();
+  private static final WireMockServer INVENTORY = start();
+  private static final WireMockServer ORDER = start();
 
   @Autowired private RestTestClient client;
 
@@ -44,20 +46,28 @@ class GatewayIT {
   static void addresses(DynamicPropertyRegistry properties) {
     properties.add("CATALOG_URL", CATALOG::baseUrl);
     properties.add("CART_URL", CART::baseUrl);
+    properties.add("INVENTORY_URL", INVENTORY::baseUrl);
+    properties.add("ORDER_URL", ORDER::baseUrl);
   }
 
   @AfterAll
   static void stop() {
     CATALOG.stop();
     CART.stop();
+    INVENTORY.stop();
+    ORDER.stop();
   }
 
   @BeforeEach
-  void answerFromBothServices() {
+  void answerFromEveryService() {
     CATALOG.resetAll();
     CART.resetAll();
+    INVENTORY.resetAll();
+    ORDER.resetAll();
     CATALOG.stubFor(get(anyUrl()).willReturn(okJson("{\"from\": \"catalog\"}")));
     CART.stubFor(get(anyUrl()).willReturn(okJson("{\"from\": \"cart\"}")));
+    INVENTORY.stubFor(get(anyUrl()).willReturn(okJson("{\"from\": \"inventory\"}")));
+    ORDER.stubFor(get(anyUrl()).willReturn(okJson("{\"from\": \"order\"}")));
   }
 
   @ParameterizedTest
@@ -68,7 +78,12 @@ class GatewayIT {
     "/docs/catalog, catalog",
     "/api/v1/cart, cart",
     "/api/v1/cart/items/42, cart",
-    "/docs/cart, cart"
+    "/docs/cart, cart",
+    "/api/v1/stock/42, inventory",
+    "/docs/inventory, inventory",
+    "/api/v1/orders, order",
+    "/api/v1/orders/42, order",
+    "/docs/order, order"
   })
   void sendsEachPathToItsService(String path, String service) {
     client.get().uri(path).exchange().expectBody().jsonPath("$.from").isEqualTo(service);
@@ -158,7 +173,7 @@ class GatewayIT {
   }
 
   @ParameterizedTest
-  @CsvSource({"/api/v1/orders, 404", "/actuator/env, 401", "/actuator/health, 200"})
+  @CsvSource({"/api/v1/nothing-here, 404", "/actuator/env, 401", "/actuator/health, 200"})
   void doesNotForwardWhatItDoesNotKnow(String path, int status) {
     client.get().uri(path).exchange().expectStatus().isEqualTo(status);
 
