@@ -2,6 +2,7 @@ package io.github.divyesh5981.gateway;
 
 import io.github.divyesh5981.support.error.OutageDetector;
 import io.github.divyesh5981.support.security.AccessRules;
+import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.ResourceAccessException;
@@ -20,6 +21,7 @@ class GatewayConfiguration {
 
   @Bean
   OutageDetector serviceOutageDetector() {
-    return exception -> exception instanceof ResourceAccessException;
+    return exception ->
+        exception instanceof ResourceAccessException || exception instanceof IOException;
   }
 }
