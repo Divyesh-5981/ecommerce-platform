@@ -128,6 +128,21 @@ class GatewayIT {
   }
 
   @Test
+  void leavesFollowingARedirectToTheClient() {
+    CATALOG.stubFor(
+        get(anyUrl()).willReturn(aResponse().withStatus(302).withHeader("Location", "/elsewhere")));
+
+    client
+        .get()
+        .uri("/api/v1/products")
+        .exchange()
+        .expectStatus()
+        .isFound()
+        .expectHeader()
+        .valueEquals("Location", "/elsewhere");
+  }
+
+  @Test
   void answers503WhenAServiceIsTooSlow() {
     CATALOG.stubFor(get(anyUrl()).willReturn(okJson("{}").withFixedDelay(3_000)));
 

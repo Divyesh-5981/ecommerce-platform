@@ -109,13 +109,13 @@ public final class FakeKeycloak implements AutoCloseable {
       return new FakeKeycloak();
     }
 
+    /** Fills the same two variables as Compose does, so the shared settings file is tested too. */
     @Bean
     DynamicPropertyRegistrar tokenSettings(FakeKeycloak keycloak) {
-      String jwt = "spring.security.oauth2.resourceserver.jwt.";
       return properties -> {
-        properties.add(jwt + "issuer-uri", () -> ISSUER);
+        properties.add("TOKEN_ISSUER", () -> ISSUER);
         properties.add(
-            jwt + "jwk-set-uri",
+            "TOKEN_KEYS_URL",
             () -> "http://127.0.0.1:" + keycloak.server.getAddress().getPort() + "/certs");
       };
     }
