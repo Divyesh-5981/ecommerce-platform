@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Import;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(
     webEnvironment = WebEnvironment.RANDOM_PORT,
-    properties = {"catalog-calls.retry-delay=10ms", "catalog-calls.circuit-open-for=300ms"})
+    properties = {"service-calls.retry-delay=10ms", "service-calls.circuit-open-for=300ms"})
 @AutoConfigureRestTestClient
 @Import({RedisContainer.class, FakeCatalog.Setup.class, FakeKeycloak.Setup.class})
 public @interface IntegrationTest {}

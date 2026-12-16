@@ -18,10 +18,6 @@ spring:
         connect-timeout: 300ms
         read-timeout: 800ms
 
-catalog-calls:
-  retry-delay: 100ms
-  circuit-open-for: 10s
-
 server:
   port: 8082
   shutdown: graceful

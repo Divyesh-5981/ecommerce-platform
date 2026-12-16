@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import io.github.divyesh5981.cart.catalog.CatalogUnavailableException;
-import io.github.divyesh5981.cart.customer.CustomerId;
 import io.github.divyesh5981.cart.support.FakeCatalog;
 import io.github.divyesh5981.cart.support.IntegrationTest;
-import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.divyesh5981.support.security.CustomerId;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -27,13 +27,13 @@ class CatalogTroubleIT {
 
   @Autowired private CartService carts;
   @Autowired private FakeCatalog catalog;
-  @Autowired private CircuitBreaker circuitBreaker;
+  @Autowired private CircuitBreakerRegistry circuitBreakers;
 
   private final CustomerId customer = new CustomerId(UUID.randomUUID().toString());
 
   @BeforeEach
   void startWithALampInTheCart() {
-    circuitBreaker.reset();
+    circuitBreakers.circuitBreaker("catalog").reset();
     catalog.sells(LAMP_JSON);
     carts.setQuantity(customer, LAMP, 1);
   }

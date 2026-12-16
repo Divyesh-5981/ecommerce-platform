@@ -1,11 +1,13 @@
 package io.github.divyesh5981.support.web;
 
+import io.github.divyesh5981.support.security.CustomerId;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import java.util.List;
+import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
@@ -13,6 +15,11 @@ import org.springframework.context.annotation.Bean;
 @AutoConfiguration
 @ConditionalOnClass(OpenAPI.class)
 public class ApiDocsAutoConfiguration {
+
+  static {
+    // The customer comes from the token. Without this the page asks for it as a parameter.
+    SpringDocUtils.getConfig().addRequestWrapperToIgnore(CustomerId.class);
+  }
 
   private static final String TOKEN = "token";
 

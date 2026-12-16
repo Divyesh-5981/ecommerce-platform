@@ -1,4 +1,4 @@
-package io.github.divyesh5981.catalog.web;
+package io.github.divyesh5981.support.web;
 
 import java.util.List;
 import org.springframework.data.domain.Page;

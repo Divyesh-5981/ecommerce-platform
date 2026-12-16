@@ -1,6 +1,6 @@
 package io.github.divyesh5981.catalog.product;
 
-import io.github.divyesh5981.catalog.web.PageResponse;
+import io.github.divyesh5981.support.web.PageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;

@@ -1,7 +1,8 @@
 package io.github.divyesh5981.cart.cart;
 
-import io.github.divyesh5981.cart.customer.CustomerId;
+import io.github.divyesh5981.support.security.CustomerId;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,6 +27,12 @@ class CartController {
   @GetMapping
   CartResponse view(CustomerId customer) {
     return carts.view(customer);
+  }
+
+  /** Only what the cart itself knows. It answers even when Catalog is down. */
+  @GetMapping("/items")
+  List<CartItem> items(CustomerId customer) {
+    return carts.items(customer);
   }
 
   @PutMapping("/items/{productId}")

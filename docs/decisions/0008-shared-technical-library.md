@@ -11,3 +11,7 @@
 **The line we do not cross:** no business classes. Cart has its own small `CatalogProduct` class and does not import one from Catalog. If both used one `Product` class, a change for Catalog would force a release of Cart.
 
 **What it costs us:** a change in the library touches every service, so it must stay small and boring.
+
+## Added later
+
+16 December 2026: Order needed three things that Cart or Catalog already had: safe calls to another service, the customer id from the token, and the page format. They are technical and were about to exist twice, so they moved here. Money did not move. It is a business class, so each service keeps its own.

@@ -1,7 +1,7 @@
 package io.github.divyesh5981.catalog.product;
 
 import io.github.divyesh5981.catalog.category.CategoryService;
-import io.github.divyesh5981.catalog.web.PageResponse;
+import io.github.divyesh5981.support.web.PageResponse;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;

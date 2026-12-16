@@ -1,28 +1,23 @@
 package io.github.divyesh5981.cart.catalog;
 
-import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
-import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.divyesh5981.support.http.ServiceCalls;
+import io.github.divyesh5981.support.http.ServiceCallsFactory;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.core.retry.RetryTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClientException;
 
 @Component
 public class CatalogProducts {
 
   private final CatalogClient client;
-  private final CircuitBreaker circuitBreaker;
-  private final RetryTemplate retry;
+  private final ServiceCalls catalog;
 
-  CatalogProducts(CatalogClient client, CircuitBreaker circuitBreaker, RetryTemplate retry) {
+  CatalogProducts(CatalogClient client, ServiceCallsFactory calls) {
     this.client = client;
-    this.circuitBreaker = circuitBreaker;
-    this.retry = retry;
+    this.catalog = calls.to("catalog");
   }
 
   /**
@@ -34,13 +29,7 @@ public class CatalogProducts {
     if (ids.isEmpty()) {
       return Map.of();
     }
-    try {
-      return retry.invoke(() -> circuitBreaker.executeSupplier(() -> client.lookup(ids))).stream()
-          .collect(Collectors.toMap(CatalogProduct::id, Function.identity()));
-    } catch (HttpClientErrorException ourMistake) {
-      throw ourMistake;
-    } catch (CallNotPermittedException | RestClientException exception) {
-      throw new CatalogUnavailableException(exception);
-    }
+    return catalog.ask(() -> client.lookup(ids), CatalogUnavailableException::new).stream()
+        .collect(Collectors.toMap(CatalogProduct::id, Function.identity()));
   }
 }

@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.divyesh5981.cart.support.FakeCatalog;
 import io.github.divyesh5981.cart.support.IntegrationTest;
 import io.github.divyesh5981.support.test.FakeKeycloak;
-import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -32,7 +32,7 @@ class CartIT {
 
   @Autowired private RestTestClient client;
   @Autowired private FakeCatalog catalog;
-  @Autowired private CircuitBreaker circuitBreaker;
+  @Autowired private CircuitBreakerRegistry circuitBreakers;
   @Autowired private StringRedisTemplate redis;
 
   private final String customer = UUID.randomUUID().toString();
@@ -40,7 +40,7 @@ class CartIT {
 
   @BeforeEach
   void sellALampAndAChair() {
-    circuitBreaker.reset();
+    circuitBreakers.circuitBreaker("catalog").reset();
     catalog.sells(product(LAMP, "Lamp", "19.99", "USD"), product(CHAIR, "Chair", "80.50", "USD"));
   }
 
@@ -119,6 +119,38 @@ class CartIT {
         .expectBody()
         .jsonPath("$.code")
         .isEqualTo("PRODUCT_NOT_FOUND");
+  }
+
+  @Test
+  void listsTheItemsWithoutAskingCatalog() {
+    put(LAMP, 3);
+    catalog.answersWith(500);
+
+    client
+        .get()
+        .uri("/api/v1/cart/items")
+        .headers(headers -> headers.setBearerAuth(token))
+        .exchange()
+        .expectStatus()
+        .isOk()
+        .expectBody()
+        .json("[{\"productId\": \"" + LAMP + "\", \"quantity\": 3}]");
+    assertThat(catalog.requestCount()).isZero();
+  }
+
+  @Test
+  void theDocsDoNotAskForTheCustomerBecauseTheTokenNamesThem() {
+    client
+        .get()
+        .uri("/v3/api-docs")
+        .exchange()
+        .expectStatus()
+        .isOk()
+        .expectBody()
+        .jsonPath("$.paths['/api/v1/cart'].get")
+        .exists()
+        .jsonPath("$..parameters[?(@.name == 'customer')]")
+        .isEmpty();
   }
 
   @Test

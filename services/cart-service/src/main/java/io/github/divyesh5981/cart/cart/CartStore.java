@@ -1,6 +1,6 @@
 package io.github.divyesh5981.cart.cart;
 
-import io.github.divyesh5981.cart.customer.CustomerId;
+import io.github.divyesh5981.support.security.CustomerId;
 import java.time.Duration;
 import java.util.List;
 import java.util.SortedMap;
