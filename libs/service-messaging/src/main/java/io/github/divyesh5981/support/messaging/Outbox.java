@@ -1,5 +1,6 @@
 package io.github.divyesh5981.support.messaging;
 
+import io.github.divyesh5981.support.tracing.Traces;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -14,10 +15,12 @@ public class Outbox {
 
   private final JdbcClient jdbc;
   private final JsonMapper json;
+  private final Traces traces;
 
-  Outbox(JdbcClient jdbc, JsonMapper json) {
+  Outbox(JdbcClient jdbc, JsonMapper json, Traces traces) {
     this.jdbc = jdbc;
     this.json = json;
+    this.traces = traces;
   }
 
   /** Fails without a transaction, because the message and the data must be saved together. */
@@ -25,15 +28,16 @@ public class Outbox {
   public void add(String topic, UUID key, Object message) {
     jdbc.sql(
             """
-            INSERT INTO outbox (message_id, topic, message_key, message_type, body)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO outbox (message_id, topic, message_key, message_type, body, traceparent)
+            VALUES (?, ?, ?, ?, ?, ?)
             """)
         .params(
             UUID.randomUUID(),
             topic,
             key.toString(),
             message.getClass().getSimpleName(),
-            json.writeValueAsString(message))
+            json.writeValueAsString(message),
+            traces.current())
         .update();
   }
 

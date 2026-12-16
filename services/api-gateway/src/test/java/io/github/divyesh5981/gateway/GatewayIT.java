@@ -70,6 +70,23 @@ class GatewayIT {
     ORDER.stubFor(get(anyUrl()).willReturn(okJson("{\"from\": \"order\"}")));
   }
 
+  @Test
+  void startsItsOwnTraceAndIgnoresTheOneOfAStranger() {
+    client
+        .get()
+        .uri("/api/v1/products")
+        .header("traceparent", "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")
+        .exchange()
+        .expectStatus()
+        .isOk();
+
+    assertThat(CATALOG.findAll(getRequestedFor(anyUrl())).getFirst().header("traceparent").values())
+        .singleElement()
+        .asString()
+        .matches("00-[0-9a-f]{32}-[0-9a-f]{16}-0[13]")
+        .doesNotContain("4bf92f3577b34da6a3ce929d0e0e4736");
+  }
+
   @ParameterizedTest
   @CsvSource({
     "/api/v1/products, catalog",

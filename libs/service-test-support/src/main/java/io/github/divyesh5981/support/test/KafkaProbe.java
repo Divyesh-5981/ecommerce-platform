@@ -32,9 +32,20 @@ public final class KafkaProbe implements AutoCloseable {
   }
 
   public void send(String topic, UUID key, UUID messageId, String type, String body) {
+    send(topic, key, messageId, type, body, Map.of());
+  }
+
+  public void send(
+      String topic,
+      UUID key,
+      UUID messageId,
+      String type,
+      String body,
+      Map<String, String> moreHeaders) {
     var message = new ProducerRecord<>(topic, key.toString(), body);
     message.headers().add("message-id", messageId.toString().getBytes(UTF_8));
     message.headers().add("message-type", type.getBytes(UTF_8));
+    moreHeaders.forEach((name, value) -> message.headers().add(name, value.getBytes(UTF_8)));
     producer.send(message);
     producer.flush();
   }
@@ -66,6 +77,16 @@ public final class KafkaProbe implements AutoCloseable {
           "Expected " + count + " messages for " + key + " in " + topic + ", found " + found);
     }
     return found;
+  }
+
+  /** Every value, because a header can be there twice by mistake. */
+  public static List<String> headers(ConsumerRecord<String, String> message, String name) {
+    List<String> values = new ArrayList<>();
+    message
+        .headers()
+        .headers(name)
+        .forEach(header -> values.add(new String(header.value(), UTF_8)));
+    return values;
   }
 
   public static String typeOf(ConsumerRecord<String, String> message) {

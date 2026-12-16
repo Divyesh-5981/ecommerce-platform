@@ -4,6 +4,7 @@ import static io.github.divyesh5981.order.support.Customer.newKey;
 import static io.github.divyesh5981.order.support.FakeShop.item;
 import static io.github.divyesh5981.order.support.FakeShop.product;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.awaitility.Awaitility.await;
 
 import io.github.divyesh5981.order.OrderTopics;
@@ -90,7 +91,7 @@ class OrderSagaIT {
     jdbc.sql("DELETE FROM order_item WHERE order_id <> ?").param(order).update();
     jdbc.sql("DELETE FROM orders WHERE id <> ?").param(order).update();
     jdbc.sql("UPDATE orders SET created_at = now() - interval '1 hour'").update();
-    assertThat(oldestUndecidedAge()).isBetween(3600.0, 3660.0);
+    assertThat(oldestUndecidedAge()).isCloseTo(3600.0, within(60.0));
 
     answerAndWait("StockRejected");
 

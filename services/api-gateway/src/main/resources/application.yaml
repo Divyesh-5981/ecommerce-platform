@@ -73,3 +73,7 @@ server:
 management:
   server:
     port: 9000
+  tracing:
+    propagation:
+      # Every trace starts here. A stranger must not choose the ids that we search for.
+      consume: []

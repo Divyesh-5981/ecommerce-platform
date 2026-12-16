@@ -2,6 +2,7 @@ package io.github.divyesh5981.payment.payment;
 
 import io.github.divyesh5981.payment.PaymentTopics;
 import io.github.divyesh5981.support.messaging.Outbox;
+import io.github.divyesh5981.support.tracing.Traces;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -20,15 +21,18 @@ class PaymentService {
   private final PaymentRepository payments;
   private final Outbox outbox;
   private final PaymentProperties settings;
+  private final Traces traces;
 
-  PaymentService(PaymentRepository payments, Outbox outbox, PaymentProperties settings) {
+  PaymentService(
+      PaymentRepository payments, Outbox outbox, PaymentProperties settings, Traces traces) {
     this.payments = payments;
     this.outbox = outbox;
     this.settings = settings;
+    this.traces = traces;
   }
 
   void accept(TakePayment command) {
-    payments.save(new Payment(command, Instant.now()));
+    payments.save(new Payment(command, Instant.now(), traces.current()));
   }
 
   /** The caller must try these now. If it crashes, they become due again by themselves. */

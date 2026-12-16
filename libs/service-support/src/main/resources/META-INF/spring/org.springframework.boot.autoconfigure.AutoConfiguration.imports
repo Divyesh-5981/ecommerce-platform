@@ -5,3 +5,4 @@ io.github.divyesh5981.support.security.ApiSecurityAutoConfiguration
 io.github.divyesh5981.support.web.ApiDocsAutoConfiguration
 io.github.divyesh5981.support.security.CustomerIdAutoConfiguration
 io.github.divyesh5981.support.http.ServiceCallsAutoConfiguration
+io.github.divyesh5981.support.tracing.TracingAutoConfiguration

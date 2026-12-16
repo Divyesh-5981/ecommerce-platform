@@ -1,8 +1,11 @@
 package io.github.divyesh5981.payment.payment;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static io.github.divyesh5981.support.test.KafkaProbe.headers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.tomakehurst.wiremock.verification.LoggedRequest;
+import io.github.divyesh5981.payment.PaymentTopics;
 import io.github.divyesh5981.payment.support.FakeProvider;
 import io.github.divyesh5981.payment.support.IntegrationTest;
 import io.github.divyesh5981.payment.support.PaymentRequests;
@@ -66,6 +69,22 @@ class TakePaymentIT {
             "{\"amount\":%d,\"currency\":\"%s\",\"paymentMethod\":\"%s\"}"
                 .formatted(units, currency, card));
     assertThat(charge.getHeader("Authorization")).isEqualTo("Bearer test-key");
+  }
+
+  @Test
+  void everyTryAndTheAnswerBelongToTheTraceOfTheOrder() {
+    String trace = "4bf92f3577b34da6a3ce929d0e0e4736";
+    String card = provider.cardWithTrouble(aResponse().withStatus(503));
+
+    UUID order = payments.takeAsPartOf("00-" + trace + "-00f067aa0ba902b7-01", card);
+
+    assertThat(headers(kafka.waitFor(PaymentTopics.EVENTS, order, 1).getFirst(), "traceparent"))
+        .singleElement()
+        .asString()
+        .contains(trace);
+    assertThat(provider.chargesWith(card))
+        .hasSizeGreaterThan(1)
+        .allSatisfy(charge -> assertThat(charge.getHeader("traceparent")).contains(trace));
   }
 
   @Test

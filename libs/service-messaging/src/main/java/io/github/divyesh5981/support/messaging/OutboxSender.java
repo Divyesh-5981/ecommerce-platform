@@ -2,10 +2,12 @@ package io.github.divyesh5981.support.messaging;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import io.github.divyesh5981.support.tracing.Traces;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -83,6 +85,9 @@ class OutboxSender {
     var data = new ProducerRecord<>(message.topic(), message.messageKey(), message.body());
     data.headers().add(MessageHeaders.ID, message.messageId().toString().getBytes(UTF_8));
     data.headers().add(MessageHeaders.TYPE, message.messageType().getBytes(UTF_8));
+    if (message.traceparent() != null) {
+      data.headers().add(Traces.HEADER, message.traceparent().getBytes(UTF_8));
+    }
     try {
       kafka.send(data).get();
       return true;
@@ -101,5 +106,6 @@ class OutboxSender {
       String topic,
       String messageKey,
       String messageType,
-      String body) {}
+      String body,
+      @Nullable String traceparent) {}
 }

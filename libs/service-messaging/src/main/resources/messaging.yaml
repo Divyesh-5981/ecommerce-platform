@@ -2,6 +2,9 @@
 spring:
   flyway:
     locations: classpath:db/messaging,classpath:db/migration
+    # The tables of this library have their own numbers (0.1, 0.2), below those of the service. On an
+    # existing database a new one comes late. Both sides never touch the same table, so that is safe.
+    out-of-order: true
   kafka:
     bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
     admin:
@@ -27,6 +30,8 @@ spring:
       # KafkaStart starts them, once the topics exist.
       auto-startup: false
       ack-mode: record
+      # Continues the trace that the message brings along.
+      observation-enabled: true
 
 messaging:
   send-interval: 200ms

@@ -41,6 +41,7 @@ class HealthIT {
 
   @Test
   void countsRequestsByTheirPatternAndSpeed() {
+    client.get().uri("/readyz").exchange();
     client.get().uri("/api/v1/products/{id}", "00000000-0000-0000-0000-000000000000").exchange();
 
     String metrics =
@@ -56,7 +57,8 @@ class HealthIT {
     assertThat(metrics)
         .containsPattern(
             "http_server_requests_seconds_bucket\\{.*status=\"404\",uri=\"/api/\\{version}/products/\\{id}\".*le=\"0.25\"}")
-        .contains("hikaricp_connections_active");
+        .contains("hikaricp_connections_active")
+        .doesNotContain("readyz");
   }
 
   @Test

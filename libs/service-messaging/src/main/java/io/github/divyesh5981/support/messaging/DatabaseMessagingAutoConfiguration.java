@@ -1,6 +1,7 @@
 package io.github.divyesh5981.support.messaging;
 
 import io.github.divyesh5981.support.metrics.OldestWaiting;
+import io.github.divyesh5981.support.tracing.Traces;
 import io.micrometer.core.instrument.binder.MeterBinder;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -22,8 +23,8 @@ public class DatabaseMessagingAutoConfiguration {
   private static final int SEND_TIMEOUT_SECONDS = 30;
 
   @Bean
-  Outbox outbox(JdbcClient jdbc, JsonMapper json) {
-    return new Outbox(jdbc, json);
+  Outbox outbox(JdbcClient jdbc, JsonMapper json, Traces traces) {
+    return new Outbox(jdbc, json, traces);
   }
 
   @Bean

@@ -3,6 +3,7 @@ package io.github.divyesh5981.support.error;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
   private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
   private static final String CODE = "code";
+  private static final String TRACE_ID = "traceId";
 
   private final List<OutageDetector> outageDetectors;
 
@@ -59,9 +61,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(AuthenticationServiceException.class)
   ProblemDetail handleOutage(Exception exception) {
     log.error("A system we depend on is unavailable or too slow", exception);
-    return problem(
-        CommonErrorCode.TEMPORARILY_UNAVAILABLE,
-        "The service is temporarily unavailable. Try again soon");
+    return traceable(
+        problem(
+            CommonErrorCode.TEMPORARILY_UNAVAILABLE,
+            "The service is temporarily unavailable. Try again soon"));
   }
 
   @ExceptionHandler
@@ -70,7 +73,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
       return handleOutage(exception);
     }
     log.error("Unexpected failure", exception);
-    return problem(CommonErrorCode.INTERNAL_ERROR, "Something went wrong on our side");
+    return traceable(problem(CommonErrorCode.INTERNAL_ERROR, "Something went wrong on our side"));
   }
 
   @Override
@@ -133,6 +136,15 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   private static ProblemDetail problem(ErrorCode code, String detail) {
     ProblemDetail problem = ProblemDetail.forStatusAndDetail(code.status(), detail);
     problem.setProperty(CODE, code.name());
+    return problem;
+  }
+
+  /** With this value, support finds the log lines and the trace of exactly this request. */
+  private static ProblemDetail traceable(ProblemDetail problem) {
+    String traceId = MDC.get(TRACE_ID);
+    if (traceId != null) {
+      problem.setProperty(TRACE_ID, traceId);
+    }
     return problem;
   }
 

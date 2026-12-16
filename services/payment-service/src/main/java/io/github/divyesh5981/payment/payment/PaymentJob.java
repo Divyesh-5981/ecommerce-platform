@@ -4,6 +4,7 @@ import io.github.divyesh5981.payment.provider.ChargeResult.Paid;
 import io.github.divyesh5981.payment.provider.ChargeResult.Refused;
 import io.github.divyesh5981.payment.provider.NoClearAnswerException;
 import io.github.divyesh5981.payment.provider.PaymentProvider;
+import io.github.divyesh5981.support.tracing.Traces;
 import jakarta.annotation.PreDestroy;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,12 +24,18 @@ class PaymentJob {
 
   private final PaymentService payments;
   private final PaymentProvider provider;
+  private final Traces traces;
   private final ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor();
   private final Semaphore places;
 
-  PaymentJob(PaymentService payments, PaymentProvider provider, PaymentProperties settings) {
+  PaymentJob(
+      PaymentService payments,
+      PaymentProvider provider,
+      PaymentProperties settings,
+      Traces traces) {
     this.payments = payments;
     this.provider = provider;
+    this.traces = traces;
     this.places = new Semaphore(settings.atTheSameTime());
   }
 
@@ -50,7 +57,7 @@ class PaymentJob {
     places.acquireUninterruptibly();
     threads.execute(() -> {
       try {
-        take(payment);
+        traces.continueFrom(payment.getTraceparent(), "try payment", () -> take(payment));
       } catch (DataAccessException | TransactionException exception) {
         log.warn(
             "Payment {} has an answer that we could not save, will ask again: {}",

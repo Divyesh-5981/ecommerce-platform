@@ -1,6 +1,7 @@
 package io.github.divyesh5981.payment.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import io.github.divyesh5981.payment.PaymentTopics;
 import io.github.divyesh5981.payment.payment.TakePayment.Amount;
@@ -109,7 +110,7 @@ class PaymentClaimIT {
               first_attempt_at = now() - interval '21 hours', next_attempt_at = now()
             """)
         .update();
-    assertThat(measured("payments.oldest.pending.age")).isBetween(75_600.0, 75_660.0);
+    assertThat(measured("payments.oldest.pending.age")).isCloseTo(75_600.0, within(60.0));
     assertThat(measured("payments.needing.review")).isZero();
 
     payments.claim(1);

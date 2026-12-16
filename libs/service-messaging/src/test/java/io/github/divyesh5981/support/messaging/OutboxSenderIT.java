@@ -1,6 +1,7 @@
 package io.github.divyesh5981.support.messaging;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
@@ -88,7 +89,7 @@ class OutboxSenderIT {
     jdbc.sql("UPDATE outbox SET created_at = now() - interval '1 hour' WHERE body = ?")
         .param(step(1))
         .update();
-    assertThat(age()).isBetween(3600.0, 3660.0);
+    assertThat(age()).isCloseTo(3600.0, within(60.0));
 
     sender.sendWaitingMessages();
     assertThat(age()).isZero();

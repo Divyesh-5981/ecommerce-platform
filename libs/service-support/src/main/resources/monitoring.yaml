@@ -10,6 +10,20 @@ management:
         enabled: true
         # /livez and /readyz on the main port. The management port could answer while that one hangs.
         add-additional-paths: true
+  # Prometheus asks for the metrics, so the service does not send them as well.
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    sampling:
+      # Every request, because we have few. With real traffic, a small part is enough.
+      probability: ${TRACE_SAMPLING:1.0}
+  observations:
+    enable:
+      # Our jobs look for work several times a second. Each look would become a trace.
+      tasks.scheduled.execution: false
+      spring.security: false
   metrics:
     distribution:
       slo:

@@ -12,6 +12,9 @@ import static org.mockito.Mockito.when;
 import io.github.divyesh5981.payment.payment.TakePayment.Amount;
 import io.github.divyesh5981.payment.provider.ChargeResult.Paid;
 import io.github.divyesh5981.payment.provider.PaymentProvider;
+import io.github.divyesh5981.support.tracing.Traces;
+import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.propagation.Propagator;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -36,7 +39,7 @@ class PaymentJobTest {
           bothAreWaiting.await(5, TimeUnit.SECONDS);
           return new Paid("ch_1");
         });
-    var job = new PaymentJob(payments, provider, settings());
+    var job = new PaymentJob(payments, provider, settings(), noTraces());
 
     job.startDuePayments();
     job.finishWhatIsRunning();
@@ -46,7 +49,12 @@ class PaymentJobTest {
 
   private static Payment payment() {
     var total = new Amount(BigDecimal.TEN, "USD");
-    return new Payment(new TakePayment(UUID.randomUUID(), total, "pm_card_visa"), Instant.now());
+    return new Payment(
+        new TakePayment(UUID.randomUUID(), total, "pm_card_visa"), Instant.now(), null);
+  }
+
+  private static Traces noTraces() {
+    return new Traces(Tracer.NOOP, Propagator.NOOP);
   }
 
   private static PaymentProperties settings() {

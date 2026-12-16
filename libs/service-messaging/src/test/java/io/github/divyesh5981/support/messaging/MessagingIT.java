@@ -1,5 +1,6 @@
 package io.github.divyesh5981.support.messaging;
 
+import static io.github.divyesh5981.support.test.KafkaProbe.headers;
 import static io.github.divyesh5981.support.test.KafkaProbe.typeOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,6 +9,7 @@ import static org.awaitility.Awaitility.await;
 import io.github.divyesh5981.support.test.KafkaContainers;
 import io.github.divyesh5981.support.test.KafkaProbe;
 import io.github.divyesh5981.support.test.PostgresContainer;
+import io.github.divyesh5981.support.tracing.Traces;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +54,7 @@ class MessagingIT {
   @Autowired private JdbcClient jdbc;
   @Autowired private MeterRegistry metrics;
   @Autowired private Receiver receiver;
+  @Autowired private Traces traces;
   @Autowired private ConfigurableApplicationContext application;
 
   private final UUID key = UUID.randomUUID();
@@ -70,6 +73,28 @@ class MessagingIT {
         .containsExactlyElementsOf(IntStream.range(0, 250).mapToObj(this::ping).toList());
     assertThat(typeOf(sent.getFirst())).isEqualTo("Ping");
     await().untilAsserted(() -> assertThat(waiting()).isZero());
+  }
+
+  @Test
+  void theTraceOfARequestGoesOnInTheMessageAndInTheServiceThatReceivesIt() {
+    String trace = "4bf92f3577b34da6a3ce929d0e0e4736";
+    traces.continueFrom(
+        "00-" + trace + "-00f067aa0ba902b7-01",
+        "request",
+        () -> transaction.executeWithoutResult(status -> outbox.add(IN, key, new Ping(key, 1))));
+
+    assertThat(headers(kafka.waitFor(IN, key, 1).getFirst(), Traces.HEADER))
+        .singleElement()
+        .asString()
+        .contains(trace);
+    await().untilAsserted(() -> assertThat(receiver.traceOf(key)).contains(trace));
+  }
+
+  @Test
+  void sendsAMessageThatNoRequestHasCaused() {
+    transaction.executeWithoutResult(status -> outbox.add(OUT, key, new Ping(key, 1)));
+
+    assertThat(headers(kafka.waitFor(OUT, key, 1).getFirst(), Traces.HEADER)).isEmpty();
   }
 
   @Test
@@ -186,21 +211,24 @@ class MessagingIT {
     }
 
     @Bean
-    Receiver receiver(Inbox inbox) {
-      return new Receiver(inbox);
+    Receiver receiver(Inbox inbox, Traces traces) {
+      return new Receiver(inbox, traces);
     }
   }
 
   static class Receiver {
 
     private final Inbox inbox;
+    private final Traces traces;
+    private final Map<UUID, String> seenTraces = new ConcurrentHashMap<>();
     private final Map<UUID, Queue<Integer>> handled = new ConcurrentHashMap<>();
     private final Map<UUID, Failure> failures = new ConcurrentHashMap<>();
 
     private record Failure(AtomicInteger left, RuntimeException exception) {}
 
-    Receiver(Inbox inbox) {
+    Receiver(Inbox inbox, Traces traces) {
       this.inbox = inbox;
+      this.traces = traces;
     }
 
     @KafkaListener(topics = IN)
@@ -216,7 +244,12 @@ class MessagingIT {
       return List.copyOf(handled.getOrDefault(key, new ConcurrentLinkedQueue<>()));
     }
 
+    String traceOf(UUID key) {
+      return seenTraces.getOrDefault(key, "nothing received");
+    }
+
     private void handle(Ping ping) {
+      seenTraces.put(ping.key(), String.valueOf(traces.current()));
       Failure failure = failures.get(ping.key());
       if (failure != null && failure.left().getAndDecrement() > 0) {
         throw failure.exception();

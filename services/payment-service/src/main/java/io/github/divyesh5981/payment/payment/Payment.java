@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
+import org.jspecify.annotations.Nullable;
 
 /** Has no version, because every change locks the row first. */
 @Entity
@@ -33,6 +34,7 @@ class Payment {
   private int attempts;
   private Instant firstAttemptAt;
   private Instant nextAttemptAt;
+  private @Nullable String traceparent;
 
   @CreationTimestamp
   @Column(updatable = false)
@@ -42,12 +44,13 @@ class Payment {
 
   protected Payment() {}
 
-  Payment(TakePayment command, Instant now) {
+  Payment(TakePayment command, Instant now, @Nullable String traceparent) {
     this.orderId = command.orderId();
     this.total = command.total().asMoney();
     this.paymentMethod = command.paymentMethod();
     this.status = PaymentStatus.PENDING;
     this.nextAttemptAt = now;
+    this.traceparent = traceparent;
   }
 
   boolean isPending() {
@@ -109,5 +112,9 @@ class Payment {
 
   String getPaymentMethod() {
     return paymentMethod;
+  }
+
+  @Nullable String getTraceparent() {
+    return traceparent;
   }
 }
