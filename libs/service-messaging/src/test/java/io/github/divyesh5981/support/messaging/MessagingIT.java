@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.QueryTimeoutException;
@@ -49,6 +50,7 @@ class MessagingIT {
   @Autowired private KafkaProbe kafka;
   @Autowired private JdbcClient jdbc;
   @Autowired private Receiver receiver;
+  @Autowired private ConfigurableApplicationContext application;
 
   private final UUID key = UUID.randomUUID();
 
@@ -130,6 +132,16 @@ class MessagingIT {
   @Test
   void keepsTryingWhileTheDatabaseIsDown() {
     receiver.failNext(key, 7, new QueryTimeoutException("database is down"));
+
+    send(UUID.randomUUID(), 1);
+
+    await().untilAsserted(() -> assertThat(receiver.handled(key)).containsExactly(1));
+  }
+
+  @Test
+  void listensAgainAfterTheApplicationWasStoppedAndStarted() {
+    application.stop();
+    application.start();
 
     send(UUID.randomUUID(), 1);
 
