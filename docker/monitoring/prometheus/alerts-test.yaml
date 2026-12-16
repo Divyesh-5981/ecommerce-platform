@@ -24,6 +24,25 @@ tests:
               summary: order-service does not answer
               first_step: Look at its last log lines, and whether the container restarts.
 
+  - name: A database that is gone for longer than a restart
+    interval: 15s
+    input_series:
+      - series: 'hikaricp_connections{service="order-service"}'
+        values: "10 0x20"
+      - series: 'hikaricp_connections{service="catalog-service"}'
+        values: "10 0 0 10x20"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DatabaseIsGone
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DatabaseIsGone
+        exp_alerts:
+          - exp_labels: { service: order-service }
+            exp_annotations:
+              summary: order-service has no connection to its database
+              first_step: Check whether Postgres runs and accepts connections.
+
   - name: An order that waits for more than five minutes, reported once for two copies
     interval: 1m
     input_series:
@@ -102,10 +121,10 @@ tests:
         alertname: PaymentNeedsReview
         exp_alerts:
           - exp_annotations:
-              summary: 2 payments have no clear answer after many tries
+              summary: "Payments without a clear answer after many tries: 2"
               first_step: Compare them with the records of the payment provider.
 
-  - name: One request in ten fails, and wrong requests of customers do not count
+  - name: One request in ten fails
     interval: 1m
     input_series:
       - series: 'http_server_requests_seconds_count{service="api-gateway", status="200"}'
@@ -123,13 +142,23 @@ tests:
               summary: 10% of all requests fail
               first_step: See in the dashboard which service the errors come from.
 
-  - name: Two failed requests in a quiet night, and many 404 answers
+  - name: Two failed requests in a quiet night
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{service="api-gateway", status="200"}'
+        values: "0+2x20"
+      - series: 'http_server_requests_seconds_count{service="api-gateway", status="503"}'
+        values: "0 1 1 1 1 2x15"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: ManyErrors
+        exp_alerts: []
+
+  - name: Customers who ask for things that do not exist
     interval: 1m
     input_series:
       - series: 'http_server_requests_seconds_count{service="api-gateway", status="404"}'
         values: "0+50x20"
-      - series: 'http_server_requests_seconds_count{service="api-gateway", status="503"}'
-        values: "0 2x20"
     alert_rule_test:
       - eval_time: 10m
         alertname: ManyErrors

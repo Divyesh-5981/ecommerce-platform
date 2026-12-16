@@ -10,6 +10,14 @@ groups:
           summary: "{{ $labels.service }} does not answer"
           first_step: "Look at its last log lines, and whether the container restarts."
 
+      # While this is the case, the numbers about orders, payments and messages are missing too.
+      - alert: DatabaseIsGone
+        expr: max by (service) (hikaricp_connections) == 0
+        for: 1m
+        annotations:
+          summary: "{{ $labels.service }} has no connection to its database"
+          first_step: "Check whether Postgres runs and accepts connections."
+
       - alert: OrdersAreStuck
         expr: max(orders_oldest_undecided_age_seconds) > 300
         annotations:
@@ -31,7 +39,7 @@ groups:
       - alert: PaymentNeedsReview
         expr: max(payments_needing_review) > 0
         annotations:
-          summary: "{{ $value }} payments have no clear answer after many tries"
+          summary: "Payments without a clear answer after many tries: {{ $value }}"
           first_step: "Compare them with the records of the payment provider."
 
       # The gateway sees what the customers see. Five errors at least, because at night one failed
