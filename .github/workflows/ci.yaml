@@ -44,6 +44,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use the local example settings
         run: cp .env.example .env
+      - name: Test the alerts
+        run: ./scripts/test-alerts.sh
       - name: Build the images
         run: docker compose build
       - name: No container runs as root
@@ -52,6 +54,8 @@ jobs:
         run: docker compose up --detach --wait
       - name: Call every endpoint
         run: ./scripts/smoke-test.sh
+      - name: Follow an order through numbers, logs and traces
+        run: ./scripts/check-monitoring.sh
       - name: Show the logs if something failed
         if: failure()
         run: docker compose logs --no-color
