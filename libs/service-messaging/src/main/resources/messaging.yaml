@@ -11,6 +11,8 @@ spring:
     producer:
       acks: all
       properties:
+        # The outbox sends one message at a time, so waiting 5 ms for more (the default) only costs time.
+        linger.ms: 0
         # Give up soon. The message stays in the outbox and is sent later.
         max.block.ms: 2000
         request.timeout.ms: 2000
