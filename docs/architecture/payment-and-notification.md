@@ -91,6 +91,8 @@ It does not empty the whole cart, because the customer may have added something 
 
 Subtracting twice would be wrong, and Cart has no database for an inbox. So one Lua script does both in Redis: it remembers the order id for 14 days and subtracts. Redis runs a script without interruption, so both happen or none.
 
+**Known limit:** a customer orders two lamps, empties the cart and adds two lamps again, all before the first order is decided. The late message then takes out the new lamps. Nobody pays a wrong amount, because an order checks the total first. Many shops avoid this by locking the cart during checkout.
+
 ## Emails
 
 Notification sends one email when an order is confirmed or cancelled. The address comes from the customer's token when the order is placed, and travels in the event.

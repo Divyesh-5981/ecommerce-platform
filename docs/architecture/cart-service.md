@@ -25,6 +25,8 @@ No prices are stored. A price in a cart from last week would be wrong, so we ask
 | Quantity per product | 1 to 99 | Stops typing mistakes and abuse |
 | Life without changes | 30 days | Old carts clean themselves up |
 
+When an order is confirmed, the bought quantities are taken out. See [Payment and Notification](payment-and-notification.md#cart-after-the-purchase).
+
 ## Endpoints
 
 | Method | Path | Result |

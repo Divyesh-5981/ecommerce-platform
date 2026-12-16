@@ -28,6 +28,8 @@ When the same correction comes up twice, it moves up this list.
 | Losing the cache never breaks a request | `ProductCacheOutageIT` | 2.3 |
 | An event never leaves without its data, and no data without its event | `Outbox` refuses to work outside a transaction, `MessagingIT` | 4.5 |
 | Messages about one thing never overtake each other | `OutboxSenderIT` | 4.5 |
+| Unknown is never treated as a failed payment | `NoClearAnswerIT` | 5.3 |
+| An order only moves along the planned states | `OrderSagaIT` | 5.4 |
 | Containers do not run as root | The pipeline inspects the built image | 1.11 |
 | No secrets in git | `.env` is ignored, and the pipeline scans for secrets | 1.11 |
 
