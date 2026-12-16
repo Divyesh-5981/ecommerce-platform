@@ -29,3 +29,11 @@ management:
       slo:
         # Counts the requests below each limit, so Prometheus can tell how slow the slowest 5% are.
         http.server.requests: 50ms,100ms,250ms,500ms,1s,2500ms,5s
+
+logging:
+  level:
+    # Hibernate reports every failed statement with its values, even a duplicate that we expect and
+    # answer with 409. The exception reaches our code, and that decides what is worth a line.
+    org.hibernate.orm.jdbc.error: "off"
+    # Warns at every start that our API docs are public. They are, on purpose.
+    org.springdoc.core.events.SpringDocAppInitializer: error

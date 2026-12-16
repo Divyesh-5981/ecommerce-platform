@@ -30,7 +30,7 @@
     },
     {
       "id": 2,
-      "title": "Services that answer",
+      "title": "Services up",
       "type": "stat",
       "gridPos": {
         "x": 0,
@@ -161,7 +161,7 @@
     },
     {
       "id": 4,
-      "title": "Oldest undecided order",
+      "title": "Oldest open order",
       "type": "stat",
       "gridPos": {
         "x": 8,
@@ -215,7 +215,7 @@
         },
         "overrides": []
       },
-      "description": "Alert after 5 minutes",
+      "description": "How long it has been waiting for its result. Alert after 5 minutes",
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -231,7 +231,7 @@
     },
     {
       "id": 5,
-      "title": "Oldest unsent message",
+      "title": "Oldest message",
       "type": "stat",
       "gridPos": {
         "x": 12,
@@ -285,7 +285,7 @@
         },
         "overrides": []
       },
-      "description": "Alert after 2 minutes",
+      "description": "How long it has been waiting to be sent. Alert after 2 minutes",
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -301,7 +301,7 @@
     },
     {
       "id": 6,
-      "title": "Payments a person must check",
+      "title": "Payments to check",
       "type": "stat",
       "gridPos": {
         "x": 16,
@@ -366,7 +366,7 @@
     },
     {
       "id": 7,
-      "title": "Messages set aside, 24 h",
+      "title": "Set aside, 24 h",
       "type": "stat",
       "gridPos": {
         "x": 20,
@@ -416,7 +416,7 @@
         },
         "overrides": []
       },
-      "description": "In a dead letter topic",
+      "description": "Messages that went to a dead letter topic",
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -564,7 +564,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_server_requests_seconds_count{service=\"api-gateway\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{service=\"api-gateway\"}[5m]))",
+          "expr": "(sum(rate(http_server_requests_seconds_count{service=\"api-gateway\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{service=\"api-gateway\"}[5m]))",
           "legendFormat": "5xx answers"
         }
       ],
@@ -577,7 +577,8 @@
             "lineWidth": 2,
             "fillOpacity": 0,
             "showPoints": "never",
-            "spanNulls": false
+            "spanNulls": false,
+            "axisSoftMax": 0.1
           }
         },
         "overrides": [
@@ -907,7 +908,8 @@
             "lineWidth": 2,
             "fillOpacity": 0,
             "showPoints": "never",
-            "spanNulls": false
+            "spanNulls": false,
+            "axisSoftMax": 1
           }
         },
         "overrides": [
@@ -1209,8 +1211,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service, name) (resilience4j_circuitbreaker_state{state=\"open\"})",
-          "legendFormat": "{{service}} to {{name}}"
+          "expr": "max by (caller, name) (label_replace(resilience4j_circuitbreaker_state{state=\"open\"}, \"caller\", \"$1\", \"service\", \"(.+)-service\"))",
+          "legendFormat": "{{caller}} to {{name}}"
         }
       ],
       "fieldConfig": {
@@ -1258,7 +1260,7 @@
         "showValue": "never",
         "rowHeight": 0.8,
         "legend": {
-          "showLegend": true,
+          "showLegend": false,
           "displayMode": "list",
           "placement": "bottom"
         }
