@@ -26,4 +26,15 @@ class ApiDocsIT {
         .jsonPath("$.paths['/api/v1/categories'].get")
         .exists();
   }
+
+  @Test
+  void doesNotRevealWhereTheServiceRuns() {
+    client
+        .get()
+        .uri("/v3/api-docs")
+        .exchange()
+        .expectBody()
+        .jsonPath("$.servers[*].url")
+        .isEqualTo("/");
+  }
 }
