@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(path = "/api/{version}/categories", version = "1")
+@RequestMapping(path = "/api/{version}/categories", version = "v1")
 class CategoryController {
 
   private final CategoryService categories;

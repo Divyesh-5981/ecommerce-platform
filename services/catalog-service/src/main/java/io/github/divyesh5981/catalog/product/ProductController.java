@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(path = "/api/{version}/products", version = "1")
+@RequestMapping(path = "/api/{version}/products", version = "v1")
 class ProductController {
 
   private final ProductService products;
