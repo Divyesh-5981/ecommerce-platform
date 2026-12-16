@@ -19,3 +19,5 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0013](0013-order-leads-the-saga.md) | Order leads the saga | Accepted |
 | [0014](0014-payments-run-in-a-job.md) | A job takes the payments, not the listener | Accepted |
 | [0015](0015-order-keeps-the-contact-email.md) | Order keeps the contact email | Accepted |
+| [0016](0016-prometheus-tempo-loki.md) | Prometheus, Tempo and Loki, with Micrometer in the code | Accepted |
+| [0017](0017-trace-id-in-the-outbox.md) | The outbox row keeps the trace id | Accepted |
