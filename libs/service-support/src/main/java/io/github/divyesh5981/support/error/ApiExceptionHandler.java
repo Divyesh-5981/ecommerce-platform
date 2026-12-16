@@ -3,9 +3,7 @@ package io.github.divyesh5981.support.error;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.OptimisticLockingFailureException;
-import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -14,7 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -59,12 +56,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     return problem(CommonErrorCode.NOT_ALLOWED, "You may not do this");
   }
 
-  @ExceptionHandler({
-    AuthenticationServiceException.class,
-    CannotCreateTransactionException.class,
-    DataAccessResourceFailureException.class,
-    TransientDataAccessException.class
-  })
+  @ExceptionHandler(AuthenticationServiceException.class)
   ProblemDetail handleOutage(Exception exception) {
     log.error("A system we depend on is unavailable or too slow", exception);
     return problem(
