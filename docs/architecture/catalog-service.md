@@ -8,6 +8,7 @@ flowchart LR
     Controller --> Service[ProductService<br/>rules and transactions]
     Service --> Repository[ProductRepository<br/>database access]
     Repository --> Db[(Postgres)]
+    Service -->|one product, kept 60 s| Cache[(Redis cache)]
     Controller -.->|any error| Errors[Error handler<br/>one error format]
 ```
 
@@ -50,7 +51,8 @@ erDiagram
 | Method | Path | Result |
 |---|---|---|
 | GET | `/api/v1/products?category=&page=&size=` | One page of active products |
-| GET | `/api/v1/products/{id}` | One product, or 404 |
+| GET | `/api/v1/products/{id}` | One product, or 404. May be up to 60 seconds old |
+| GET | `/api/v1/products/lookup?ids=` | 1 to 50 products in one call. Never cached. Leaves out products that are missing or archived |
 | POST | `/api/v1/products` | 201 with the new product. 409 if the SKU exists |
 | PUT | `/api/v1/products/{id}` | Updated product. The body carries the version that was read. 409 if someone else changed it first |
 | DELETE | `/api/v1/products/{id}` | 204. Archives the product, does not remove the row |

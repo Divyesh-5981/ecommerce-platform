@@ -2,7 +2,7 @@
 
 **Status:** Accepted, 16 December 2026
 
-**Chosen:** `libs/service-support` holds the error format, API versioning and, for tests, the architecture rules.
+**Chosen:** `libs/service-support` holds the error format, API versioning and Redis safety settings. `libs/service-test-support` holds the architecture rules for tests.
 
 **Also considered:** copying the code into every service.
 

@@ -10,7 +10,7 @@
 
 **Retry only when all three are true:**
 1. The call can safely run twice.
-2. The failure may be short: a timeout, a lost connection or a 5xx answer.
+2. The failure may be short: a timeout, a lost connection, a broken answer or a 5xx. Never a 4xx.
 3. There is a limit. We allow one retry. If Catalog is struggling, three retries from every service would triple its load.
 
 **Sources:** [Spring resilience features](https://docs.spring.io/spring-framework/reference/core/resilience.html), [Spring Cloud Circuit Breaker](https://docs.spring.io/spring-cloud-circuitbreaker/reference/spring-cloud-circuitbreaker-resilience4j/default-configuration.html)

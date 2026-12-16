@@ -1,5 +1,7 @@
 # Phase 2: Cart service
 
+**Status:** Done, 16 December 2026. [What we learned](../learning/phase-02-cart.md)
+
 **Goal:** a cart that stays fast and useful even when the Catalog service is slow or down.
 
 **Design:** [cart-service.md](../architecture/cart-service.md)

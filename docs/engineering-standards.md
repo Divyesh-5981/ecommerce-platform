@@ -24,6 +24,7 @@ When the same correction comes up twice, it moves up this list.
 | Features do not reach into each other's internals | Package-private classes, and an ArchUnit test | 1.4 |
 | No `Thread.sleep` in application code or tests | ArchUnit test | 1.4 |
 | Every error uses the same format | Integration tests | 1.5 |
+| Losing the cache never breaks a request | `ProductCacheOutageIT` | 2.3 |
 | Containers do not run as root | The pipeline inspects the built image | 1.11 |
 | No secrets in git | `.env` is ignored, and the pipeline scans for secrets | 1.11 |
 
@@ -71,6 +72,6 @@ We draw the states and their transitions before we code a flow like this.
 3. There is proof: the test results, and a real request and response once the service has an endpoint.
 4. The learning note is written.
 5. You can explain it and have answered the three questions.
-6. You have reviewed the changes and approved the commit.
+6. It is committed in small steps. Nothing is pushed without your yes.
 
 Several of these ideas come from [a talk by Lauren Tan](https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine) on keeping quality high when agents write code.

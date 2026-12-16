@@ -44,7 +44,7 @@ flowchart TD
     Breaker -->|yes| Fail[Give up at once]
     Breaker -->|no| Try[Call Catalog<br/>wait at most 800 ms]
     Try -->|answer| Done[Use it]
-    Try -->|timeout or 5xx, first time| Wait[Wait about 100 ms] --> Breaker
+    Try -->|timeout, 5xx or broken answer,<br/>first time| Wait[Wait about 100 ms] --> Breaker
     Try -->|failed again| Fail
 ```
 
@@ -53,5 +53,14 @@ flowchart TD
 | View the cart | Works, but without names and prices. `pricesAvailable` is `false` | Seeing your items beats an error page |
 | Change or remove an item you have | Works | We already checked that product |
 | Add a new product | 503 | We cannot know that the product exists |
+
+| Code | Status | Meaning |
+|---|---|---|
+| `PRODUCT_NOT_FOUND` | 404 | The product does not exist or is not for sale |
+| `CART_FULL` | 409 | The cart already holds 50 different products |
+| `CATALOG_UNAVAILABLE` | 503 | We could not check a new product |
+| `TEMPORARILY_UNAVAILABLE` | 503 | The Redis that stores carts is down or too slow |
+
+Errors use the [shared format](catalog-service.md#error-format).
 
 `LEARNING SHORTCUT`: the customer comes from an `X-Customer-Id` header, so anyone can read any cart. In Phase 3 it comes from the login token.
