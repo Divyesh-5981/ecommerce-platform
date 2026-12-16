@@ -6,7 +6,7 @@ The step counts are estimates. One step is one sitting.
 |---|---|---|---|
 | 1 | Catalog | 11 | Core |
 | 2 | Cart with Redis, caching and safe REST calls | 6 | Core |
-| 3 | Gateway and Keycloak | 4 | Core |
+| 3 | Gateway and Keycloak | 5 | Core |
 | 4 | Order and Inventory with Kafka | 7 | Core |
 | 5 | Payment, saga and Notification | 6 | Core |
 | 6 | Logs, metrics and tracing | 4 | Production |
@@ -19,7 +19,7 @@ The step counts are estimates. One step is one sitting.
 
 ## What fits in two weeks
 
-Core is 34 steps, or two to three a day for 14 days. That is a full schedule, and all ten phases do not fit. So the target for a two-week window is **Core**, with interview notes written as we go.
+Core is 35 steps, or two to three a day for 14 days. That is a full schedule, and all ten phases do not fit. So the target for a two-week window is **Core**, with interview notes written as we go.
 
 Core alone is a complete story: a customer logs in, fills a cart, orders and pays, and the system recovers when payment fails. The Production group comes next.
 

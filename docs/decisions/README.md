@@ -13,3 +13,5 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0007](0007-two-redis-servers.md) | Two Redis servers with different settings | Accepted |
 | [0008](0008-shared-technical-library.md) | A shared library for technical code only | Accepted |
 | [0009](0009-retry-and-circuit-breaker.md) | Spring for retries, Resilience4j for the circuit breaker | Accepted |
+| [0010](0010-every-service-checks-the-token.md) | Every service checks the token | Accepted |
+| [0011](0011-gateway-on-spring-mvc.md) | Spring Cloud Gateway in its MVC form | Accepted |
