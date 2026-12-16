@@ -19,6 +19,7 @@
   <modules>
     <module>libs/service-support</module>
     <module>libs/service-test-support</module>
+    <module>libs/service-messaging</module>
     <module>services/catalog-service</module>
     <module>services/cart-service</module>
     <module>services/api-gateway</module>
@@ -52,6 +53,11 @@
       <dependency>
         <groupId>io.github.divyesh5981</groupId>
         <artifactId>service-support</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.divyesh5981</groupId>
+        <artifactId>service-messaging</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

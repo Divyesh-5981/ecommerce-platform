@@ -1,0 +1,28 @@
+# Every service that sends or receives messages imports this file.
+spring:
+  flyway:
+    locations: classpath:db/messaging,classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    admin:
+      # KafkaStart creates the topics, because it can try again when Kafka starts late.
+      auto-create: false
+      operation-timeout: 5s
+    producer:
+      acks: all
+      properties:
+        # Give up soon. The message stays in the outbox and is sent later.
+        max.block.ms: 2000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
+    consumer:
+      group-id: ${spring.application.name}
+      auto-offset-reset: earliest
+    listener:
+      # KafkaStart starts them, once the topics exist.
+      auto-startup: false
+      ack-mode: record
+
+messaging:
+  send-interval: 200ms
+  retry-delay: 1s

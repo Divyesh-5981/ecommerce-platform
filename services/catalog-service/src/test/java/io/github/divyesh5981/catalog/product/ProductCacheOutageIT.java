@@ -3,7 +3,7 @@ package io.github.divyesh5981.catalog.product;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.divyesh5981.catalog.category.CategoryService;
-import io.github.divyesh5981.catalog.support.PostgresContainer;
+import io.github.divyesh5981.support.test.PostgresContainer;
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.UUID;

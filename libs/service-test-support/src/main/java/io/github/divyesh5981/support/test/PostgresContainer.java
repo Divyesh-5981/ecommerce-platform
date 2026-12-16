@@ -1,4 +1,4 @@
-package io.github.divyesh5981.catalog.support;
+package io.github.divyesh5981.support.test;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
