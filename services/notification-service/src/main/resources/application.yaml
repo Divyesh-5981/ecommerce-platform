@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: notification-service
+  config:
+    import: classpath:token-checks.yaml,classpath:messaging.yaml
+  datasource:
+    url: ${NOTIFICATIONS_DB_URL:jdbc:postgresql://localhost:5432/notifications}
+    username: ${NOTIFICATIONS_DB_USERNAME:notifications}
+    password: ${NOTIFICATIONS_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 3000 # milliseconds
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    properties:
+      # Without these, a mail server that does not answer blocks us forever.
+      mail.smtp.connectiontimeout: 2000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+
+emails:
+  from: Shop <orders@shop.example>
+
+server:
+  port: 8086
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db

@@ -261,6 +261,27 @@ services:
       <<: *readiness
       test: ["CMD", "bash", "/check-readiness.sh", "8085"]
 
+  notification-service:
+    <<: *java-service
+    build:
+      context: .
+      dockerfile: docker/java-service.Dockerfile
+      args:
+        SERVICE: notification-service
+    environment:
+      <<: *token-checks
+      NOTIFICATIONS_DB_URL: jdbc:postgresql://postgres:5432/notifications
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
+      MAIL_HOST: mailbox
+      # Not listed under depends_on, because the service must also work while Kafka is down.
+      KAFKA_SERVERS: kafka:19092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *readiness
+      test: ["CMD", "bash", "/check-readiness.sh", "8086"]
+
   api-gateway:
     <<: *java-service
     build:
