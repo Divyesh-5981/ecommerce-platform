@@ -17,6 +17,8 @@
   <packaging>pom</packaging>
 
   <modules>
+    <module>libs/service-support</module>
+    <module>libs/service-test-support</module>
     <module>services/catalog-service</module>
   </modules>
 
@@ -34,6 +36,16 @@
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>io.github.divyesh5981</groupId>
+        <artifactId>service-support</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.divyesh5981</groupId>
+        <artifactId>service-test-support</artifactId>
+        <version>${project.version}</version>
+      </dependency>
       <dependency>
         <groupId>com.tngtech.archunit</groupId>
         <artifactId>archunit-junit6</artifactId>

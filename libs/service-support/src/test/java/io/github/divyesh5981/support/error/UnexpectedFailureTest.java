@@ -1,4 +1,4 @@
-package io.github.divyesh5981.catalog.error;
+package io.github.divyesh5981.support.error;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

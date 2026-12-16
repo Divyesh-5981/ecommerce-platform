@@ -1,11 +1,11 @@
 package io.github.divyesh5981.catalog.product;
 
-import io.github.divyesh5981.catalog.error.CatalogException;
-import io.github.divyesh5981.catalog.error.ErrorCode;
+import io.github.divyesh5981.catalog.CatalogErrorCode;
+import io.github.divyesh5981.support.error.ApiException;
 
-class ProductNotFoundException extends CatalogException {
+class ProductNotFoundException extends ApiException {
 
   ProductNotFoundException() {
-    super(ErrorCode.PRODUCT_NOT_FOUND, "The product does not exist");
+    super(CatalogErrorCode.PRODUCT_NOT_FOUND, "The product does not exist");
   }
 }

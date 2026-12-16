@@ -1,4 +1,4 @@
-package io.github.divyesh5981.catalog.error;
+package io.github.divyesh5981.support.error;
 
 import java.util.List;
 import org.slf4j.Logger;
@@ -27,7 +27,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   private static final String CODE = "code";
 
   @ExceptionHandler
-  ProblemDetail handleExpected(CatalogException exception) {
+  ProblemDetail handleExpected(ApiException exception) {
     return problem(exception.code(), exception.getMessage());
   }
 
@@ -35,7 +35,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   ProblemDetail handleConcurrentUpdate(OptimisticLockingFailureException exception) {
     log.info("Refused a concurrent update: {}", exception.getMessage());
     return problem(
-        ErrorCode.CONCURRENT_UPDATE, "Someone else changed this first. Reload it and try again");
+        CommonErrorCode.CONCURRENT_UPDATE,
+        "Someone else changed this first. Reload it and try again");
   }
 
   @ExceptionHandler({
@@ -46,14 +47,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   ProblemDetail handleDatabaseTrouble(Exception exception) {
     log.error("The database is unavailable or too slow", exception);
     return problem(
-        ErrorCode.TEMPORARILY_UNAVAILABLE,
+        CommonErrorCode.TEMPORARILY_UNAVAILABLE,
         "The service is temporarily unavailable. Try again soon");
   }
 
   @ExceptionHandler
   ProblemDetail handleUnexpected(Exception exception) {
     log.error("Unexpected failure", exception);
-    return problem(ErrorCode.INTERNAL_ERROR, "Something went wrong on our side");
+    return problem(CommonErrorCode.INTERNAL_ERROR, "Something went wrong on our side");
   }
 
   @Override
@@ -107,10 +108,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
   private ResponseEntity<Object> validationFailed(
       Exception exception, List<FieldProblem> problems, HttpHeaders headers, WebRequest request) {
-    ProblemDetail problem = problem(ErrorCode.VALIDATION_FAILED, "Request validation failed");
+    ProblemDetail problem = problem(CommonErrorCode.VALIDATION_FAILED, "Request validation failed");
     problem.setProperty("errors", problems);
     return handleExceptionInternal(
-        exception, problem, headers, ErrorCode.VALIDATION_FAILED.status(), request);
+        exception, problem, headers, CommonErrorCode.VALIDATION_FAILED.status(), request);
   }
 
   private static ProblemDetail problem(ErrorCode code, String detail) {

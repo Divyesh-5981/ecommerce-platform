@@ -3,5 +3,6 @@
 !mvnw
 !pom.xml
 !config
+!libs
 !services
 **/target

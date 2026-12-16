@@ -1,11 +1,11 @@
-package io.github.divyesh5981.catalog.web;
+package io.github.divyesh5981.support.web;
 
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.web.servlet.config.annotation.ApiVersionConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-@Configuration(proxyBeanMethods = false)
-class ApiVersioningConfiguration implements WebMvcConfigurer {
+@AutoConfiguration
+public class ApiVersioningAutoConfiguration implements WebMvcConfigurer {
 
   private static final String API_PREFIX = "/api/";
   private static final int VERSION_SEGMENT = 1;

@@ -1,3 +1,3 @@
-package io.github.divyesh5981.catalog.error;
+package io.github.divyesh5981.support.error;
 
 record FieldProblem(String field, String message) {}

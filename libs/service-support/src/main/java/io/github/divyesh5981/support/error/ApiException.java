@@ -1,17 +1,17 @@
-package io.github.divyesh5981.catalog.error;
+package io.github.divyesh5981.support.error;
 
 /**
  * A failure the client can understand. The message is sent to the client, so keep it safe to show.
  */
-public abstract class CatalogException extends RuntimeException {
+public abstract class ApiException extends RuntimeException {
 
   private final ErrorCode code;
 
-  protected CatalogException(ErrorCode code, String message) {
+  protected ApiException(ErrorCode code, String message) {
     this(code, message, null);
   }
 
-  protected CatalogException(ErrorCode code, String message, Throwable cause) {
+  protected ApiException(ErrorCode code, String message, Throwable cause) {
     super(message, cause);
     this.code = code;
   }
