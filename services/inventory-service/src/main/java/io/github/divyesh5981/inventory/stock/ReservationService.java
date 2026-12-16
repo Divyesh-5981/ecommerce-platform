@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,7 @@ class ReservationService {
   /** Reserves everything or nothing, and saves the answer in the same transaction. */
   @Transactional
   void reserve(ReserveStock command) {
-    Map<UUID, Stock> locked = lockStockOf(command);
+    Map<UUID, Stock> locked = lockStock(command.items().stream().map(ReserveStock.Item::productId));
     List<UUID> missing =
         command.items().stream()
             .filter(item -> !isFree(locked.get(item.productId()), item.quantity()))
@@ -34,16 +35,26 @@ class ReservationService {
             .toList();
     if (missing.isEmpty()) {
       command.items().forEach(item -> reserve(command.orderId(), locked, item));
-      answer(command, new StockReserved(command.orderId()));
+      answer(command.orderId(), new StockReserved(command.orderId()));
     } else {
-      answer(command, new StockRejected(command.orderId(), missing));
+      answer(command.orderId(), new StockRejected(command.orderId(), missing));
     }
   }
 
-  private Map<UUID, Stock> lockStockOf(ReserveStock command) {
-    var productIds =
-        command.items().stream().map(ReserveStock.Item::productId).collect(Collectors.toSet());
-    return stocks.lockAll(productIds).stream()
+  /**
+   * Gives everything back that the order still holds. If that is nothing, the answer is the same.
+   */
+  @Transactional
+  void release(ReleaseStock command) {
+    List<Reservation> held = reservations.findByOrderId(command.orderId());
+    Map<UUID, Stock> locked = lockStock(held.stream().map(Reservation::getProductId));
+    held.forEach(one -> locked.get(one.getProductId()).release(one.getQuantity()));
+    reservations.deleteAll(held);
+    answer(command.orderId(), new StockReleased(command.orderId()));
+  }
+
+  private Map<UUID, Stock> lockStock(Stream<UUID> productIds) {
+    return stocks.lockAll(productIds.collect(Collectors.toSet())).stream()
         .collect(Collectors.toMap(Stock::getProductId, Function.identity()));
   }
 
@@ -56,7 +67,7 @@ class ReservationService {
     reservations.save(new Reservation(orderId, item.productId(), item.quantity()));
   }
 
-  private void answer(ReserveStock command, Object event) {
-    outbox.add(InventoryTopics.EVENTS, command.orderId(), event);
+  private void answer(UUID orderId, Object event) {
+    outbox.add(InventoryTopics.EVENTS, orderId, event);
   }
 }

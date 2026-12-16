@@ -15,7 +15,10 @@ class InventoryCommandListener {
 
   InventoryCommandListener(Inbox inbox, ReservationService reservations) {
     this.inbox = inbox;
-    this.handlers = new MessageHandlers().on(ReserveStock.class, reservations::reserve);
+    this.handlers =
+        new MessageHandlers()
+            .on(ReserveStock.class, reservations::reserve)
+            .on(ReleaseStock.class, reservations::release);
   }
 
   @KafkaListener(topics = InventoryTopics.COMMANDS)

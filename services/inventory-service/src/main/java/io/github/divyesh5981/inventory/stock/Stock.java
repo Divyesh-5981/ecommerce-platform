@@ -26,6 +26,13 @@ class Stock {
     reserved += quantity;
   }
 
+  void release(int quantity) {
+    if (quantity > reserved) {
+      throw new IllegalStateException("Only " + reserved + " of " + productId + " are reserved");
+    }
+    reserved -= quantity;
+  }
+
   void setOnHand(int onHand) {
     if (onHand < reserved) {
       throw new StockBelowReservedException(reserved);

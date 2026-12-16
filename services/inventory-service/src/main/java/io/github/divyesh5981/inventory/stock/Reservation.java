@@ -26,4 +26,12 @@ class Reservation {
     this.productId = productId;
     this.quantity = quantity;
   }
+
+  UUID getProductId() {
+    return productId;
+  }
+
+  int getQuantity() {
+    return quantity;
+  }
 }
