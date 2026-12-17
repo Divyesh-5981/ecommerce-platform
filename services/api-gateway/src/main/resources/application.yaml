@@ -5,6 +5,9 @@ spring:
     import: classpath:token-checks.yaml,classpath:monitoring.yaml
   http:
     clients:
+      imperative:
+        # Without this, Spring takes whatever it finds. Another client may repeat requests by itself.
+        factory: jdk
       connect-timeout: 500ms
       # Longer than the slowest answer Order can give while it waits for Cart and Catalog.
       read-timeout: 5s

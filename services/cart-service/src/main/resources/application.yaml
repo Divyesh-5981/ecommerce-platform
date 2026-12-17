@@ -12,6 +12,10 @@ spring:
       repositories:
         enabled: false
   http:
+    clients:
+      imperative:
+        # Without this, Spring takes whatever it finds. Another client may repeat requests by itself.
+        factory: jdk
     serviceclient:
       catalog:
         base-url: ${CATALOG_URL:http://localhost:8081}

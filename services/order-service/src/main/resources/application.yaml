@@ -17,6 +17,10 @@ spring:
     hibernate:
       ddl-auto: validate
   http:
+    clients:
+      imperative:
+        # Without this, Spring takes whatever it finds. Another client may repeat requests by itself.
+        factory: jdk
     serviceclient:
       # One slow service may cost two tries. Both together must stay below the gateway's limit.
       cart:

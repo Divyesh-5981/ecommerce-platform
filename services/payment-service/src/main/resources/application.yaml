@@ -22,6 +22,10 @@ spring:
         # With one thread, a Kafka that does not answer would also delay the payments.
         size: 4
   http:
+    clients:
+      imperative:
+        # Without this, Spring takes whatever it finds. Another client may repeat requests by itself.
+        factory: jdk
     serviceclient:
       payment-provider:
         base-url: ${PAYMENT_PROVIDER_URL:http://localhost:8090}
