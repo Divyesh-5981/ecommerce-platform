@@ -124,6 +124,35 @@ tests:
               summary: "Payments without a clear answer after many tries: 2"
               first_step: Compare them with the records of the payment provider.
 
+  - name: Redis for the limits is gone, and not only for a moment
+    interval: 15s
+    input_series:
+      - series: 'requests_unlimited_total{service="api-gateway"}'
+        values: "0x8 20+20x40"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: LimitsAreOff
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: LimitsAreOff
+        exp_alerts:
+          - exp_annotations:
+              summary: Requests pass the gateway without a limit
+              first_step: Check whether the Redis called limit-store runs and answers.
+
+  - name: A few requests without a limit while Redis restarts
+    interval: 15s
+    input_series:
+      - series: 'requests_unlimited_total{service="api-gateway"}'
+        values: "0 0 12x40"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: LimitsAreOff
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: LimitsAreOff
+        exp_alerts: []
+
   - name: One request in ten fails
     interval: 1m
     input_series:

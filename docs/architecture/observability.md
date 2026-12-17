@@ -65,6 +65,8 @@ Spring and its libraries already count requests, errors, times, database connect
 | `payments_needing_review` | Payment | Payments that a person must check |
 | `outbox_oldest_age_seconds` | All with an outbox | How long the oldest message has been waiting to be sent |
 | `messages_set_aside_total` | All that listen | Messages moved to a dead letter topic |
+| `requests_refused_total` | Gateway | Requests over a limit, by limit |
+| `requests_unlimited_total` | Gateway | Requests that passed without a check, because Redis did not answer |
 
 **The age of the oldest, not the number of waiting ones.** A thousand orders that wait for two seconds are a good day. One order that waits for an hour is a problem. A count cannot tell these apart.
 
@@ -82,6 +84,7 @@ An alert means that a person must do something. Everything else is a dashboard.
 | `MessagesAreNotSent` | A message waits in an outbox for 2 minutes | Check Kafka |
 | `MessageSetAside` | A message went to a dead letter topic | Read the error in the log, fix it, send the message again |
 | `PaymentNeedsReview` | A payment has no clear answer after 20 hours | Compare it with the records of the provider |
+| `LimitsAreOff` | Requests have passed without a limit for 2 minutes | Check the Redis `limit-store` |
 | `ManyErrors` | More than 5% of requests, and more than 5 requests, fail with 5xx for 5 minutes | See which service the errors come from |
 | `SlowAnswers` | 5% of requests take longer than 1 second for 5 minutes | Open a slow trace |
 

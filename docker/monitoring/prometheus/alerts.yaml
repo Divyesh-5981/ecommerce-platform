@@ -42,6 +42,14 @@ groups:
           summary: "Payments without a clear answer after many tries: {{ $value }}"
           first_step: "Compare them with the records of the payment provider."
 
+      # Nobody notices this by itself, because the shop works.
+      - alert: LimitsAreOff
+        expr: sum(increase(requests_unlimited_total[2m])) > 0
+        for: 2m
+        annotations:
+          summary: "Requests pass the gateway without a limit"
+          first_step: "Check whether the Redis called limit-store runs and answers."
+
       # The gateway sees what the customers see. Five errors at least, because at night one failed
       # request out of ten would already be 10%.
       - alert: ManyErrors

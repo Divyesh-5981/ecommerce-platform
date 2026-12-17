@@ -450,7 +450,7 @@
       "gridPos": {
         "x": 0,
         "y": 6,
-        "w": 8,
+        "w": 6,
         "h": 8
       },
       "datasource": {
@@ -548,9 +548,9 @@
       "title": "Failed requests at the gateway",
       "type": "timeseries",
       "gridPos": {
-        "x": 8,
+        "x": 6,
         "y": 6,
-        "w": 8,
+        "w": 6,
         "h": 8
       },
       "datasource": {
@@ -614,12 +614,113 @@
     },
     {
       "id": 11,
+      "title": "Refused, because the caller sent too much",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (limit) (rate(requests_refused_total[5m])) * 60",
+          "legendFormat": "{{limit}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "barWidthFactor": 0.8
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "customer"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "orders"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "address"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Answers with 429 per minute. If real customers are refused, the limits are too low",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
       "title": "How long answers take at the gateway",
       "type": "timeseries",
       "gridPos": {
-        "x": 16,
+        "x": 18,
         "y": 6,
-        "w": 8,
+        "w": 6,
         "h": 8
       },
       "datasource": {
@@ -705,7 +806,7 @@
       }
     },
     {
-      "id": 12,
+      "id": 13,
       "type": "row",
       "title": "Which service?",
       "collapsed": false,
@@ -718,7 +819,7 @@
       "panels": []
     },
     {
-      "id": 13,
+      "id": 14,
       "title": "Requests per second",
       "type": "timeseries",
       "gridPos": {
@@ -875,7 +976,7 @@
       }
     },
     {
-      "id": 14,
+      "id": 15,
       "title": "5xx answers per second",
       "type": "timeseries",
       "gridPos": {
@@ -1034,7 +1135,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 16,
       "title": "Slowest 5% of answers",
       "type": "timeseries",
       "gridPos": {
@@ -1191,7 +1292,7 @@
       }
     },
     {
-      "id": 16,
+      "id": 17,
       "title": "Circuit breakers",
       "type": "state-timeline",
       "gridPos": {
@@ -1211,7 +1312,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (caller, name) (label_replace(resilience4j_circuitbreaker_state{state=\"open\"}, \"caller\", \"$1\", \"service\", \"(.+)-service\"))",
+          "expr": "max by (caller, name) (label_replace(resilience4j_circuitbreaker_state{state=\"open\"}, \"caller\", \"$1\", \"service\", \"(.+?)(?:-service)?\"))",
           "legendFormat": "{{caller}} to {{name}}"
         }
       ],
@@ -1267,7 +1368,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 18,
       "title": "Messages handled per second",
       "type": "timeseries",
       "gridPos": {
@@ -1424,7 +1525,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 19,
       "title": "Oldest unsent message",
       "type": "timeseries",
       "gridPos": {
@@ -1581,7 +1682,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 20,
       "type": "row",
       "title": "Is a service at its limit?",
       "collapsed": false,
@@ -1594,7 +1695,7 @@
       "panels": []
     },
     {
-      "id": 20,
+      "id": 21,
       "title": "Memory for objects, part in use",
       "type": "timeseries",
       "gridPos": {
@@ -1753,7 +1854,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 22,
       "title": "Database connections, part in use",
       "type": "timeseries",
       "gridPos": {
@@ -1912,7 +2013,7 @@
       }
     },
     {
-      "id": 22,
+      "id": 23,
       "title": "Processor, part in use",
       "type": "timeseries",
       "gridPos": {
@@ -2069,7 +2170,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 24,
       "type": "row",
       "title": "Why?",
       "collapsed": false,
@@ -2082,7 +2183,7 @@
       "panels": []
     },
     {
-      "id": 24,
+      "id": 25,
       "title": "Warnings and errors",
       "type": "logs",
       "gridPos": {
