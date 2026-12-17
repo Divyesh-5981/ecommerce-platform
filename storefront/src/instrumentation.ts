@@ -1,4 +1,7 @@
-/** Runs once at the start. A missing setting stops the server here, and not at the first customer. */
+/** Runs once when the server starts. */
 export async function register(): Promise<void> {
-  await import('./shared/config/settings');
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { stopOnWrongSettings } = await import('./instrumentation-node');
+    await stopOnWrongSettings();
+  }
 }
