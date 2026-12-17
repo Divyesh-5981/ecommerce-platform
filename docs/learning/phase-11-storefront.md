@@ -100,6 +100,8 @@ All guests now come from the server of the storefront. For the gateway, they loo
 | The error named `request` and not the field | If a method also checks a header, Spring reports body errors in another form. Our form could not have shown the message at the right place. A new test found it, and the mistake was older than the test | Test error answers as closely as good answers |
 | A test for the index with four products | Postgres read all four, because that is faster. The test was red although the index was fine | Give the database enough rows before you ask for its plan |
 | "The build is red, so my change is bad" | All tests had passed. The test tool adds its results to an old file, and that file still held two failures from an experiment | Read which test failed. If there is none, look at the tool |
+| A pattern such as `[A-Z]{2}` in the description | Java compares it with the whole text. JavaScript is happy if a part fits, so "xxINxx" would pass. We saw it only in the generated code | Write `^` and `$`. A test checks every pattern now |
+| We changed branches while the tests were running | The tests may have read old files. The result was worth nothing, and we started again | One thing at a time in one folder |
 | We broke a protection, and the build failed | But only the formatter had complained. That proves nothing about the test | Look at what is red, not only that it is red |
 
 ### Interview angle
