@@ -13,9 +13,11 @@ The step counts are estimates. One step is one sitting.
 | 7 | End-to-end tests, contract tests, full pipeline | 4 | Production |
 | 8 | Kubernetes on your machine | 5 | Production |
 | 9 | AWS | 6 | Production |
-| 10 | Interview pack | 3 | Finish |
+| 10 | Interview pack | 4 | Finish |
 | 11 | Storefront | Planned later | Extra |
 | 12 | AI features | Planned later | Extra |
+
+**Where we are:** phases 1 to 8 and 10 are done. We moved Phase 10 before Phase 9. The project can be shown without the cloud, and the free time on AWS is short, so it should start close to the interviews.
 
 ## What fits in two weeks
 
