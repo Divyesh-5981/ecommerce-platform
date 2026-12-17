@@ -21,3 +21,5 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0015](0015-order-keeps-the-contact-email.md) | Order keeps the contact email | Accepted |
 | [0016](0016-prometheus-tempo-loki.md) | Prometheus, Tempo and Loki, with Micrometer in the code | Accepted |
 | [0017](0017-trace-id-in-the-outbox.md) | The outbox row keeps the trace id | Accepted |
+| [0018](0018-limits-with-a-redis-script.md) | Request limits with a short script inside Redis | Accepted |
+| [0019](0019-contracts-with-pact.md) | Contracts with Pact, kept in this repository | Accepted |
