@@ -19,6 +19,11 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       # 5 seconds pause, up to 30 seconds for the last requests, and some time to close everything.
       terminationGracePeriodSeconds: 45
+      # If a machine goes silent, start the copies elsewhere after 30 seconds and not after 5 minutes.
+      # Waiting is for programs with their own data, and ours have none.
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
       topologySpreadConstraints:
         # Copies of one service go to different machines, if there is room.
         - topologyKey: kubernetes.io/hostname
