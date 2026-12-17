@@ -21,8 +21,8 @@ report() {
 
 # The images have no curl, but bash can open a connection by itself.
 connect() {
-  local expected=$1 from=$2 host=$3 port=$4 actual=closed
-  if in_shop exec "deploy/$from" -- timeout 3 bash -c "exec 3<>/dev/tcp/$host/$port" 2> /dev/null; then
+  local expected=$1 from=$2 host=$3 port=$4 namespace=${5:-shop} actual=closed
+  if kubectl --context kind-shop --namespace "$namespace" exec "deploy/$from" -- timeout 3 bash -c "exec 3<>/dev/tcp/$host/$port" 2> /dev/null; then
     actual=open
   fi
   report "$expected" "$actual" "$from to $host:$port"
@@ -35,6 +35,7 @@ connect open cart-service catalog-service 8081
 connect open payment-service payment-provider.shop-backing 8080
 connect open notification-service mailbox.shop-backing 1025
 connect open order-service postgres.shop-backing 5432
+connect open keycloak mailbox 1025 shop-backing
 
 echo "What nobody needs"
 connect closed catalog-service order-service 8084
@@ -49,6 +50,7 @@ connect closed order-service cart-store.shop-backing 6379
 connect closed catalog-service kafka.shop-backing 19092
 connect closed order-service 1.1.1.1 443
 connect closed order-service kubernetes.default 443
+connect closed keycloak postgres 5432 shop-backing
 
 echo "Each service knows only its own passwords"
 passwords_of() {
