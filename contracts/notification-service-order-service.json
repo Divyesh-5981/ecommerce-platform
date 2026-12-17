@@ -1,0 +1,213 @@
+{
+  "consumer": {
+    "name": "notification-service"
+  },
+  "interactions": [
+    {
+      "contents": {
+        "content": {
+          "contactEmail": "no-stock@example.com",
+          "orderId": "00000000-0000-0000-0000-0000000000aa",
+          "reason": "OUT_OF_STOCK"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "the news that an order is cancelled, because stock is missing",
+      "key": "3f250cf4",
+      "matchingRules": {
+        "body": {
+          "$.contactEmail": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": ".+@.+"
+              }
+            ]
+          },
+          "$.orderId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json",
+        "message-type": "OrderCancelled"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "contents": {
+        "content": {
+          "contactEmail": "no-payment@example.com",
+          "orderId": "00000000-0000-0000-0000-0000000000aa",
+          "reason": "PAYMENT_REFUSED"
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "the news that an order is cancelled, because the payment was refused",
+      "key": "a1d61884",
+      "matchingRules": {
+        "body": {
+          "$.contactEmail": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": ".+@.+"
+              }
+            ]
+          },
+          "$.orderId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json",
+        "message-type": "OrderCancelled"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "contents": {
+        "content": {
+          "contactEmail": "buyer@example.com",
+          "items": [
+            {
+              "name": "Lamp",
+              "quantity": 2,
+              "total": {
+                "amount": 49.5,
+                "currency": "USD"
+              }
+            }
+          ],
+          "orderId": "00000000-0000-0000-0000-0000000000aa",
+          "total": {
+            "amount": 49.5,
+            "currency": "USD"
+          }
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "the news that an order is confirmed",
+      "key": "e0b0ef3a",
+      "matchingRules": {
+        "body": {
+          "$.contactEmail": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": ".+@.+"
+              }
+            ]
+          },
+          "$.items": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type",
+                "min": 1
+              }
+            ]
+          },
+          "$.items[*].name": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.items[*].quantity": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.items[*].total.amount": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "number"
+              }
+            ]
+          },
+          "$.items[*].total.currency": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z]{3}"
+              }
+            ]
+          },
+          "$.orderId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.total.amount": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "number"
+              }
+            ]
+          },
+          "$.total.currency": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z]{3}"
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json",
+        "message-type": "OrderConfirmed"
+      },
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "order-service"
+  }
+}

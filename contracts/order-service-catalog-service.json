@@ -1,0 +1,173 @@
+{
+  "consumer": {
+    "name": "order-service"
+  },
+  "interactions": [
+    {
+      "description": "a lookup of a product that is for sale",
+      "key": "f3dbea1b",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a product is for sale"
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "ids": {
+              "dataType": "STRING",
+              "expression": "${productId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/api/v1/products/lookup",
+        "query": {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "id": "00000000-0000-0000-0000-000000000001",
+              "name": "Lamp",
+              "price": {
+                "amount": 49.5,
+                "currency": "USD"
+              }
+            }
+          ],
+          "contentType": "application/json; charset=UTF-8",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=UTF-8"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            },
+            "$[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].price.amount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "number"
+                }
+              ]
+            },
+            "$[*].price.currency": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[A-Z]{3}"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a lookup of a product that is no longer sold",
+      "key": "3876ada7",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a product is no longer sold"
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "ids": {
+              "dataType": "STRING",
+              "expression": "${productId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/api/v1/products/lookup",
+        "query": {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": [
+
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 200
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "catalog-service"
+  }
+}

@@ -14,6 +14,6 @@
 
 **Why files in git and no Pact Broker:** a broker is a server that stores contracts and knows which version runs where. With several repositories we would need it. With one repository, git does the job.
 
-**What it costs us:** Pact brings Kotlin and about 40 libraries into the tests. They never reach production.
+**What it costs us:** Pact brings Kotlin and more than 100 other libraries into the tests. They never reach production.
 
 **Pact reports usage numbers to its makers by default.** We switch this off in the parent build file.

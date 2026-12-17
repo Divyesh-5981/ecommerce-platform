@@ -1,6 +1,8 @@
 package io.github.divyesh5981.order.support;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.any;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
@@ -32,6 +34,12 @@ public class FakeShop {
         get(urlPathEqualTo(CART))
             .withHeader("Authorization", equalTo("Bearer " + token))
             .willReturn(okJson("[" + String.join(",", items) + "]")));
+  }
+
+  /** Sends our real requests on, so that Pact can check them and answer as the contract says. */
+  public void forwardTo(String address) {
+    server.resetAll();
+    server.stubFor(any(anyUrl()).willReturn(aResponse().proxiedFrom(address)));
   }
 
   public void cartIsDown() {

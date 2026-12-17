@@ -35,6 +35,7 @@
     <archunit.version>1.5.1</archunit.version>
     <google-java-format.version>2.0.0</google-java-format.version>
     <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
+    <pact.version>4.7.7</pact.version>
     <pedantic-pom-enforcers.version>2.3.1</pedantic-pom-enforcers.version>
     <pmd.version>7.30.0</pmd.version>
     <resilience4j.version>2.4.0</resilience4j.version>
@@ -88,6 +89,16 @@
         <groupId>at.yawk.lz4</groupId>
         <artifactId>lz4-java</artifactId>
         <version>${lz4-java.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>au.com.dius.pact.consumer</groupId>
+        <artifactId>junit5</artifactId>
+        <version>${pact.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>au.com.dius.pact.provider</groupId>
+        <artifactId>spring7</artifactId>
+        <version>${pact.version}</version>
       </dependency>
       <dependency>
         <groupId>org.springdoc</groupId>
@@ -181,6 +192,40 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default</id>
+            <configuration>
+              <excludes>
+                <exclude>**/*ContractIT.java</exclude>
+              </excludes>
+              <!-- Pact brings this HTTP client. Spring would use it in tests, and it repeats refused requests. -->
+              <classpathDependencyExcludes>
+                <classpathDependencyExclude>org.apache.httpcomponents.client5:httpclient5</classpathDependencyExclude>
+              </classpathDependencyExcludes>
+            </configuration>
+          </execution>
+          <execution>
+            <id>contracts</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+            <configuration>
+              <includes>
+                <include>**/*ContractIT.java</include>
+              </includes>
+              <summaryFile>${project.build.directory}/failsafe-reports/contracts-summary.xml</summaryFile>
+              <systemPropertyVariables>
+                <pact.rootDir>${maven.multiModuleProjectDirectory}/contracts</pact.rootDir>
+                <!-- Without this, a sentence that was removed from a test would stay in the contract. -->
+                <pact.writer.overwrite>true</pact.writer.overwrite>
+                <!-- Pact sends usage numbers to its makers unless we say no. -->
+                <pact_do_not_track>true</pact_do_not_track>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
 
       <plugin>

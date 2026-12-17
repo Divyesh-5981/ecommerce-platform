@@ -25,6 +25,7 @@ import org.springframework.context.annotation.Import;
   PostgresContainer.class,
   KafkaContainers.class,
   FakeShop.Setup.class,
+  OrderInProgress.class,
   FakeKeycloak.Setup.class
 })
 public @interface IntegrationTest {}
