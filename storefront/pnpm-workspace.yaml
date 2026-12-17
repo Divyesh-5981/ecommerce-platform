@@ -1,0 +1,12 @@
+# A bad version of a package is usually found within days. So we wait for a week.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  # Closes the holes from the security release of 15 December 2026. Remove after 22 December.
+  - next@16.5.2
+  - '@next/*@16.5.2'
+savePrefix: ''
+blockExoticSubdeps: true
+# An install script could run anything on your machine. Lefthook works without its own.
+allowBuilds:
+  lefthook: false
