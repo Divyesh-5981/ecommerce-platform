@@ -85,6 +85,15 @@ services:
       - cart-data:/data
     healthcheck: *redis-health
 
+  limit-store:
+    image: redis:8.12.2-alpine
+    restart: unless-stopped
+    # Losing it gives every caller a full bucket again, so nothing is saved.
+    command: redis-server --save "" --appendonly no --maxmemory 32mb --maxmemory-policy allkeys-lru
+    ports:
+      - "127.0.0.1:6381:6379"
+    healthcheck: *redis-health
+
   kafka:
     image: apache/kafka:4.4.0
     restart: unless-stopped
@@ -307,6 +316,9 @@ services:
       CART_URL: http://cart-service:8082
       INVENTORY_URL: http://inventory-service:8083
       ORDER_URL: http://order-service:8084
+      # Not listed under depends_on, because the shop must also work without limits.
+      LIMITS_REDIS_HOST: limit-store
+      LIMITS_REDIS_PORT: 6379
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

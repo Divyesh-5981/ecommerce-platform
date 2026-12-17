@@ -30,6 +30,7 @@ flowchart TD
 
     Catalog --- CatalogDb[(Postgres)]
     Cart --- CartStore[(Redis)]
+    Gateway --- LimitStore[(Redis)]
     Order --- OrderDb[(Postgres)]
     Inventory --- InventoryDb[(Postgres)]
     Payment --- PaymentDb[(Postgres)]
