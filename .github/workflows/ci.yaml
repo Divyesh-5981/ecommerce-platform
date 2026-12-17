@@ -80,3 +80,46 @@ jobs:
       - name: Show the logs if something failed
         if: failure()
         run: docker compose logs --no-color
+
+  cluster:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      KIND_VERSION: v0.33.0
+      KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - name: Install kind
+        run: |
+          curl -sSfL -o kind "https://github.com/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64"
+          echo "$KIND_SHA256  kind" | sha256sum --check
+          sudo install kind /usr/local/bin/kind
+          rm kind
+      - name: Use the local example settings
+        run: cp .env.example .env
+      - name: Build the images
+        run: docker compose build
+      - name: Start the shop in Kubernetes
+        run: ./scripts/kubernetes.sh up
+      - name: The shop is up and can sell
+        run: ./scripts/smoke-test.sh
+      - name: What must be impossible is impossible
+        run: ./scripts/check-cluster-rules.sh
+      - name: Go through the shop like a customer
+        run: ./mvnw -B -ntp verify -pl tests/end-to-end -DskipITs=false
+        env:
+          SHOP_RUNS_IN: kubernetes
+      - name: No customer notices new copies or an emptied machine
+        run: ./scripts/check-no-gap.sh
+      - name: Show the cluster if something failed
+        if: failure()
+        run: |
+          kubectl --context kind-shop get pods --all-namespaces --output wide
+          kubectl --context kind-shop get events --all-namespaces --sort-by=.lastTimestamp | tail -60
+          kubectl --context kind-shop logs --namespace shop --selector part-of=shop --tail=60 --prefix
