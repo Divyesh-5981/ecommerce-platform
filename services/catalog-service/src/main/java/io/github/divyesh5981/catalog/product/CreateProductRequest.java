@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 record CreateProductRequest(
     @NotNull
         @Pattern(
-            regexp = "[A-Z0-9-]{3,40}",
+            regexp = "^[A-Z0-9-]{3,40}$",
             message = "must be 3 to 40 capital letters, digits or hyphens")
         String sku,
     @NotBlank @Size(max = 200) @ProductText String name,

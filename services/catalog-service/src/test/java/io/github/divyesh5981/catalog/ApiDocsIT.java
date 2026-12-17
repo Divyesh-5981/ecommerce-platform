@@ -19,6 +19,11 @@ class ApiDocsIT {
   }
 
   @Test
+  void describesPatternsForTheWholeText() {
+    ApiDescription.of(client).expectPatternsForTheWholeText();
+  }
+
+  @Test
   void describesTheAnswersOfAnEndpoint() {
     var description = ApiDescription.of(client);
 

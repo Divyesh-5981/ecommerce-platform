@@ -15,7 +15,7 @@ record PlaceOrderRequest(
     @NotNull @Valid Amount expectedTotal,
     @NotNull
         @Pattern(
-            regexp = "pm_[A-Za-z0-9_]{1,97}",
+            regexp = "^pm_[A-Za-z0-9_]{1,97}$",
             message = "must be a reference such as pm_card_visa, never a card number")
         String paymentMethod,
     @Valid @Nullable DeliveryAddress deliveryAddress) {}

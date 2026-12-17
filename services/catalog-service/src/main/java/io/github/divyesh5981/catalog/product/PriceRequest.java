@@ -10,7 +10,7 @@ import java.util.Currency;
 @ValidPrice
 record PriceRequest(
     @NotNull @Positive @Digits(integer = 12, fraction = 4) BigDecimal amount,
-    @NotNull @Pattern(regexp = "[A-Z]{3}", message = "must be three capital letters")
+    @NotNull @Pattern(regexp = "^[A-Z]{3}$", message = "must be three capital letters")
         String currency) {
 
   Money toMoney() {

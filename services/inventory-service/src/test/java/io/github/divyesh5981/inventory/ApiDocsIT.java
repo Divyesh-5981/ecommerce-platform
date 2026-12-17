@@ -15,4 +15,9 @@ class ApiDocsIT {
   void namesEveryErrorCode() {
     ApiDescription.of(client).expectEveryCodeOf(InventoryErrorCode.class);
   }
+
+  @Test
+  void describesPatternsForTheWholeText() {
+    ApiDescription.of(client).expectPatternsForTheWholeText();
+  }
 }

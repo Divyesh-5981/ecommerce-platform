@@ -31,6 +31,12 @@ public record ApiDescription(String json) {
         .containsAll(Arrays.stream(errorCodes.getEnumConstants()).map(Enum::name).toList());
   }
 
+  /** Java compares a pattern with the whole text, but JavaScript is happy with a part of it. */
+  public void expectPatternsForTheWholeText() {
+    List<String> patterns = JsonPath.read(json, "$..[?(@.pattern)].pattern");
+    assertThat(patterns).allSatisfy(pattern -> assertThat(pattern).startsWith("^").endsWith("$"));
+  }
+
   public List<String> answersOf(String method, String path) {
     return List.copyOf(
         JsonPath.<Map<String, Object>>read(

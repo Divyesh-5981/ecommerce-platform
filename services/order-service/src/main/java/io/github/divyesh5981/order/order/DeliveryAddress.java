@@ -22,7 +22,7 @@ record DeliveryAddress(
     @Size(max = 100) @Column(name = "delivery_region") @Nullable String region,
     @Size(max = 20) @Column(name = "delivery_postal_code") @Nullable String postalCode,
     @NotNull
-        @Pattern(regexp = "[A-Z]{2}", message = "must be a country code such as IN")
+        @Pattern(regexp = "^[A-Z]{2}$", message = "must be a country code such as IN")
         @Column(name = "delivery_country")
         String country) {
 

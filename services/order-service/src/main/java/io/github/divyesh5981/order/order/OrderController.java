@@ -63,7 +63,7 @@ class OrderController {
       JwtAuthenticationToken login,
       @RequestHeader("Idempotency-Key")
           @Pattern(
-              regexp = "[A-Za-z0-9_-]{16,100}",
+              regexp = "^[A-Za-z0-9_-]{16,100}$",
               message = "must be 16 to 100 letters, digits, hyphens or underscores")
           String key,
       @Valid @RequestBody PlaceOrderRequest request,

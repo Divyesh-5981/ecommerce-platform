@@ -30,4 +30,9 @@ class ApiDocsIT {
         .contains("id", "status", "items", "total", "createdAt")
         .doesNotContain("cancelReason");
   }
+
+  @Test
+  void describesPatternsForTheWholeText() {
+    ApiDescription.of(client).expectPatternsForTheWholeText();
+  }
 }
