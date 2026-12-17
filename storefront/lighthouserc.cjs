@@ -1,4 +1,7 @@
 /** Budgets: docs/plans/phase-11-storefront.md, section 8. Lighthouse acts as a middle-class phone. */
+// Ubuntu does not let this browser build its own sandbox. The only page it opens there is ours.
+const chromeFlags = process.env.CI ? '--headless=new --no-sandbox' : '--headless=new';
+
 module.exports = {
   ci: {
     collect: {
@@ -7,7 +10,7 @@ module.exports = {
       url: ['http://localhost:3000/'],
       numberOfRuns: 5,
       // The default only calculates a slow phone, and ignores the time that our server needs.
-      settings: { chromeFlags: '--headless=new', throttlingMethod: 'devtools' },
+      settings: { chromeFlags, throttlingMethod: 'devtools' },
     },
     assert: {
       assertions: {
