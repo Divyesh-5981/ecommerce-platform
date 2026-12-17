@@ -74,7 +74,8 @@ class OrderController {
             key,
             ContactEmail.of(login.getToken()),
             request.expectedTotal(),
-            request.paymentMethod());
+            request.paymentMethod(),
+            request.deliveryAddress());
     OrderResponse order = placement.place(checkout);
     URI location = URI.create(http.getRequestURI() + "/" + order.id());
     return ResponseEntity.accepted().location(location).body(order);

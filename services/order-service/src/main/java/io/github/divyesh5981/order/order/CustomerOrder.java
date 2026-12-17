@@ -16,10 +16,12 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "orders")
@@ -39,6 +41,8 @@ class CustomerOrder {
 
   @Enumerated(EnumType.STRING)
   private CancelReason cancelReason;
+
+  @Embedded private @Nullable DeliveryAddress deliveryAddress;
 
   @Embedded
   @AttributeOverride(name = "amount", column = @Column(name = "total_amount"))
@@ -61,6 +65,7 @@ class CustomerOrder {
     this.idempotencyKey = checkout.idempotencyKey();
     this.contactEmail = checkout.contactEmail();
     this.paymentMethod = checkout.paymentMethod();
+    this.deliveryAddress = checkout.deliveryAddress();
     this.status = OrderStatus.PENDING;
     this.items.addAll(cart.items());
     this.total = cart.total();
@@ -69,7 +74,8 @@ class CustomerOrder {
   /** A repeated request must not quietly change what the customer agreed to the first time. */
   boolean cameFrom(Checkout checkout) {
     return Amount.from(total).isSameAs(checkout.expectedTotal())
-        && paymentMethod.equals(checkout.paymentMethod());
+        && paymentMethod.equals(checkout.paymentMethod())
+        && Objects.equals(deliveryAddress, checkout.deliveryAddress());
   }
 
   void stockReserved() {
@@ -117,6 +123,10 @@ class CustomerOrder {
 
   String getPaymentMethod() {
     return paymentMethod;
+  }
+
+  @Nullable DeliveryAddress getDeliveryAddress() {
+    return deliveryAddress;
   }
 
   OrderStatus getStatus() {

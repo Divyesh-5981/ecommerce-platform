@@ -113,7 +113,7 @@ A mail server cannot recognise a repeat. If we crash after sending and before sa
 
 ## New endpoints and codes
 
-Payment and Notification have no public endpoints. `POST /api/v1/orders` has one new required field, `paymentMethod`.
+Payment and Notification have no public endpoints. `POST /api/v1/orders` has one new required field, `paymentMethod`. Since phase 11, it also takes a `deliveryAddress`. It is optional, so that older callers still work, and no other service gets it.
 
 | Code | Status | Meaning |
 |---|---|---|

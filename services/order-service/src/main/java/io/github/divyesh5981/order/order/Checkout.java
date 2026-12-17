@@ -1,6 +1,7 @@
 package io.github.divyesh5981.order.order;
 
 import io.github.divyesh5981.support.security.CustomerId;
+import org.jspecify.annotations.Nullable;
 
 /** What the customer agreed to when they clicked Buy. */
 record Checkout(
@@ -8,4 +9,5 @@ record Checkout(
     String idempotencyKey,
     String contactEmail,
     Amount expectedTotal,
-    String paymentMethod) {}
+    String paymentMethod,
+    @Nullable DeliveryAddress deliveryAddress) {}
