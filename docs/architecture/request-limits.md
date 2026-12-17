@@ -18,6 +18,8 @@ This fits people. They click quickly for a moment, and then they read. The size 
 
 **Why these numbers?** On 17 December 2026 one machine answered about 5,000 product lists per second, and about 95 orders per second went through to the end. One customer at full speed uses 0.1% of the first and 0.2% of the second. A person who opens a page every second does not notice the limit. An IP address gets more, because an office or a mobile network can put hundreds of people behind one.
 
+**Guests of the storefront** all arrive from its server, so they would share one bucket. The storefront sends the address of each guest in `X-Customer-Address`. Anyone can write such a header, so the gateway believes it only together with the right `X-Storefront-Key`. Without a key in the settings, it believes nobody. We do not compare the server's own address instead, because hosted storefronts have no fixed one.
+
 All numbers are settings. We look at the dashboard and change them when real customers are refused.
 
 ## Where it happens

@@ -158,3 +158,30 @@ spec:
           podSelector:
             matchExpressions:
               - {key: app, operator: In, values: [notification-service]}
+        # It sends the links that confirm a new email address.
+        - podSelector:
+            matchLabels: {app: keycloak}
+---
+# The only program here that calls somebody else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: whom-keycloak-may-call
+spec:
+  podSelector:
+    matchLabels: {app: keycloak}
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - {port: 1025}
+      to:
+        - podSelector:
+            matchLabels: {app: mailbox}
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
