@@ -26,3 +26,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: npm
+    directory: /storefront
+    schedule:
+      interval: weekly
+    # The same week of waiting as in pnpm-workspace.yaml. Security fixes do not wait.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

@@ -24,3 +24,6 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0018](0018-limits-with-a-redis-script.md) | Request limits with a short script inside Redis | Accepted |
 | [0019](0019-contracts-with-pact.md) | Contracts with Pact, kept in this repository | Accepted |
 | [0020](0020-kubernetes-with-kind-and-kustomize.md) | Kubernetes with kind and Kustomize | Accepted |
+| [0021](0021-nextjs-storefront-with-its-own-server.md) | A Next.js storefront that keeps the login on its server | Accepted |
+| [0022](0022-tools-of-the-storefront.md) | The tools of the storefront | Accepted |
+| [0023](0023-content-security-policy-with-a-nonce.md) | A content security policy with a nonce | Accepted |
