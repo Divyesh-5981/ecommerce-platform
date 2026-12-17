@@ -1,0 +1,18 @@
+# Turn it on once with: pnpm --dir storefront exec lefthook install
+pre-commit:
+  parallel: false
+  jobs:
+    - name: format
+      root: storefront/
+      glob: '**/*.{ts,tsx,mjs,css,json,yaml}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      root: storefront/
+      glob: '**/*.{ts,tsx}'
+      run: pnpm exec oxlint --deny-warnings {staged_files}
+
+commit-msg:
+  jobs:
+    - name: 'the first line looks like "fix: what changed"'
+      run: "head -1 {1} | grep -qE '^(feat|fix|docs|test|ci|build|refactor|perf|chore|revert)(\\([a-z-]+\\))?!?: .{3,}' || { echo 'Write the first line like: fix: what changed'; exit 1; }"
