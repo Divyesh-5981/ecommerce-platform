@@ -6,14 +6,14 @@ import static org.awaitility.Awaitility.await;
 import io.github.divyesh5981.journey.support.Customer;
 import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
+import org.springframework.test.web.servlet.client.ExchangeResult;
 
 /** One customer must not be able to spoil the shop for the others. */
 class GreedyCustomerJourney {
@@ -25,39 +25,44 @@ class GreedyCustomerJourney {
 
   @Test
   void onlyTheGreedyCustomerIsRefused() throws Exception {
-    List<Callable<HttpStatusCode>> greedy =
-        Stream.<Callable<HttpStatusCode>>generate(() -> () -> look(bob))
-            .limit(MORE_THAN_A_FULL_BUCKET)
-            .toList();
+    List<ExchangeResult> answers;
     try (var threads = Executors.newFixedThreadPool(20)) {
-      List<Future<HttpStatusCode>> answers = greedy.stream().map(threads::submit).toList();
+      var requests =
+          Stream.generate(() -> threads.submit(() -> look(bob)))
+              .limit(MORE_THAN_A_FULL_BUCKET)
+              .toList();
 
-      while (!answers.getLast().isDone()) {
-        assertThat(look(alice)).isEqualTo(HttpStatus.OK);
-        Thread.sleep(50);
-      }
-
-      assertThat(answers)
-          .extracting(Future::get)
-          .contains(HttpStatus.OK, HttpStatus.TOO_MANY_REQUESTS);
+      await()
+          .pollInterval(Duration.ofMillis(50))
+          .until(() -> {
+            assertThat(look(alice).getStatus()).isEqualTo(HttpStatus.OK);
+            return requests.getLast().isDone();
+          });
+      answers = requests.stream().map(GreedyCustomerJourney::resultOf).toList();
     }
-    assertThat(waitingTimeOf(bob)).isNotBlank();
 
+    assertThat(answers)
+        .extracting(ExchangeResult::getStatus)
+        .containsOnly(HttpStatus.OK, HttpStatus.TOO_MANY_REQUESTS);
+    assertThat(answers)
+        .filteredOn(answer -> answer.getStatus() != HttpStatus.OK)
+        .allSatisfy(refused ->
+            assertThat(refused.getResponseHeaders().getFirst(HttpHeaders.RETRY_AFTER))
+                .isNotBlank());
     await()
         .pollDelay(Duration.ofSeconds(5))
-        .untilAsserted(() -> assertThat(look(bob)).isEqualTo(HttpStatus.OK));
+        .untilAsserted(() -> assertThat(look(bob).getStatus()).isEqualTo(HttpStatus.OK));
   }
 
-  private static HttpStatusCode look(Customer customer) {
-    return customer.looksAtCart().returnResult(Void.class).getStatus();
+  private static ExchangeResult look(Customer customer) {
+    return customer.looksAtCart().returnResult(Void.class);
   }
 
-  private static String waitingTimeOf(Customer customer) {
-    while (true) {
-      var answer = customer.looksAtCart().returnResult(Void.class);
-      if (answer.getStatus().equals(HttpStatus.TOO_MANY_REQUESTS)) {
-        return answer.getResponseHeaders().getFirst(HttpHeaders.RETRY_AFTER);
-      }
+  private static ExchangeResult resultOf(Future<ExchangeResult> request) {
+    try {
+      return request.get();
+    } catch (InterruptedException | ExecutionException exception) {
+      throw new IllegalStateException(exception);
     }
   }
 }

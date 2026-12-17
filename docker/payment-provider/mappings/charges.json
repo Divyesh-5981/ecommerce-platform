@@ -2,7 +2,7 @@
   "mappings": [
     {
       "name": "A card that works",
-      "priority": 1,
+      "priority": 2,
       "request": {
         "method": "POST",
         "urlPath": "/v1/charges",
@@ -21,7 +21,7 @@
     },
     {
       "name": "A card that the bank refuses",
-      "priority": 1,
+      "priority": 2,
       "request": {
         "method": "POST",
         "urlPath": "/v1/charges",

@@ -166,7 +166,10 @@ services:
     ports:
       - "127.0.0.1:8090:8080"
     volumes:
-      - ./docker/payment-provider/mappings:/home/wiremock/mappings:ro
+      - ./docker/payment-provider/mappings/charges.json:/home/wiremock/mappings/charges.json:ro
+    configs:
+      - source: wrong-provider-key
+        target: /home/wiremock/mappings/wrong-key.json
     mem_limit: 512m
 
   mailbox:
@@ -399,6 +402,20 @@ services:
       - ./docker/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./docker/monitoring/grafana/dashboards:/etc/dashboards:ro
     mem_limit: 512m
+
+configs:
+  # A real provider refuses a wrong key. This one does too, so a wrong setting shows up here already.
+  wrong-provider-key:
+    content: |
+      {
+        "priority": 1,
+        "request": {
+          "method": "POST",
+          "urlPath": "/v1/charges",
+          "headers": { "Authorization": { "doesNotMatch": "Bearer ${PAYMENT_PROVIDER_KEY}" } }
+        },
+        "response": { "status": 401 }
+      }
 
 volumes:
   postgres-data:
