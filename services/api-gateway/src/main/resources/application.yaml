@@ -37,7 +37,7 @@ spring:
             - id: inventory
               uri: ${INVENTORY_URL:http://localhost:8083}
               predicates:
-                - Path=/api/*/stock/**
+                - Path=/api/*/stock/**,/api/*/availability
             - id: order
               uri: ${ORDER_URL:http://localhost:8084}
               predicates:
