@@ -34,6 +34,10 @@ When the same correction comes up twice, it moves up this list.
 | A stranger cannot choose our trace ids | `GatewayIT` | 6.2 |
 | Metrics cannot be read on the public port | `HealthIT`, `GatewayIT` | 6.1 |
 | Every alert fires when it should, and only then | `scripts/test-alerts.sh` in the pipeline | 6.4 |
+| One greedy customer cannot take the shop from the others | `RequestLimitIT`, `GreedyCustomerJourney` | 7.1 |
+| Losing the limits never stops a customer, also at the start | `RequestLimitOutageIT`, `RequestLimitFrozenStartIT` | 7.1 |
+| A change to what services say to each other is always visible in a review | Contract tests, `scripts/check-contracts.sh` | 7.2 |
+| No image has a serious weakness that is already fixed | `scripts/scan-images.sh` in the pipeline | 7.4 |
 | Containers do not run as root | The pipeline inspects the built image | 1.11 |
 | No secrets in git | `.env` is ignored, and the pipeline scans for secrets | 1.11 |
 
@@ -43,6 +47,7 @@ When the same correction comes up twice, it moves up this list.
 |---|---|
 | Fix the cause, not the symptom | A bug fix starts with a test that fails. No retry is added without saying which failure it is for |
 | A failure is never hidden behind a default value | No tool can judge whether returning `0` or an empty list is right, so we test it |
+| A check has failed at least once | We break the thing that it protects, and look whether it notices |
 | A bad pattern is removed everywhere | When we replace a pattern, no old copies stay behind to be copied again |
 | We add a tool only for a problem we can name | A decision record |
 | Comments explain why | If a comment gives an order, such as "never call this", it becomes a check instead |

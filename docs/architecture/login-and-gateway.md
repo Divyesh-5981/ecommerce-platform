@@ -34,6 +34,8 @@ An access token is like a festival wristband. Staff look at the band. They do no
 
 The last line matters most. A new endpoint is closed until somebody opens it.
 
+How many requests each caller may send is on its own page: [request limits](request-limits.md).
+
 ## What each part checks
 
 | Check | Gateway | Service |

@@ -45,6 +45,8 @@ The side that **receives** the data writes the contract, because it knows what i
 
 **Always run the whole test class.** If you start only one test of a class, Pact writes a contract with only that part.
 
+**Only contract tests see Pact.** They have their own run in Maven. Pact brings an HTTP client that repeats refused requests, and Spring would use it in all other tests too.
+
 The payment provider has no contract test. A company such as Stripe does not run our tests. Its documentation is the contract.
 
 ## End-to-end journeys
@@ -59,7 +61,7 @@ They run against the system that Compose starts, only through its public address
 | Payment is down while somebody orders | Only a real stop and start shows that the order waits and then finishes |
 | One customer sends too much | Another customer must not notice |
 
-`scripts/smoke-test.sh` becomes short. It answers one question in seconds: is this system up and can it sell? We will run it after each deployment in Phase 9.
+`scripts/smoke-test.sh` is short. It answers one question in seconds: is this system up and can it sell? We will run it after each deployment in Phase 9.
 
 ## The pipeline
 

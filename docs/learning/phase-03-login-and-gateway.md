@@ -86,5 +86,5 @@ All on the running system, with real tokens:
 ## Known limits
 
 - A token stays valid until it expires, even if the user is blocked in the meantime. That is why ours live for 5 minutes.
-- There is no limit on requests per customer. It comes right after Phase 6, because now we have numbers.
+- At the end of this phase there was no limit on requests per customer. We added it in [Phase 7](phase-07-limits-tests-pipeline.md).
 - The gateway waits up to 5 s for a frozen service. Cart needs almost 2 s when Catalog is down, so a limit per route would be better.

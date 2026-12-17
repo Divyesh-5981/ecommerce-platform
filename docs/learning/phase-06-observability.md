@@ -116,4 +116,4 @@ Without kills, about 95 orders per second were decided. In Phase 5 it was about 
 - A message in a dead letter topic must be sent again by hand. The alert goes away after 15 minutes, but the message stays there.
 - A payment that needs a review has an alert, but no screen.
 - Grafana forgets changes that you make in the browser. The dashboard belongs in `docker/monitoring/grafana/dashboards/shop.json`.
-- There is still no limit on requests per customer. The numbers for it exist now, so it comes next.
+- At the end of this phase there was no limit on requests per customer. We used these numbers to add it in [Phase 7](phase-07-limits-tests-pipeline.md).

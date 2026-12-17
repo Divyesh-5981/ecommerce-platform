@@ -1,6 +1,6 @@
 # 0007. Two Redis servers with different settings
 
-**Status:** Accepted, 16 December 2026
+**Status:** Accepted, 16 December 2026. [Decision 18](0018-limits-with-a-redis-script.md) adds a third server for request limits.
 
 **Chosen:** Redis 8.12, as two servers. One for caching: memory only, drops the least used entries when full. One for carts: saved to disk, refuses writes when full instead of dropping data.
 
