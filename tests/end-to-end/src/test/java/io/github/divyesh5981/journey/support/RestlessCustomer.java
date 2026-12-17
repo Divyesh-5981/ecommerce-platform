@@ -38,9 +38,9 @@ public final class RestlessCustomer {
     var keycloak = new Accounts();
     return IntStream.range(0, accounts)
         .mapToObj(number -> {
-          String name = "storm-" + number;
-          keycloak.open(name);
-          return new RestlessCustomer(Gateway.as(name), number);
+          String email = "storm-" + number + "@example.com";
+          keycloak.open(email);
+          return new RestlessCustomer(Gateway.as(email), number);
         })
         .toList();
   }
