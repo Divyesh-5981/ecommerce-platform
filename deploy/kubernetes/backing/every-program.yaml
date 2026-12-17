@@ -1,0 +1,19 @@
+# Every program in this folder gets these settings.
+apiVersion: apps/v1
+kind: Any
+metadata:
+  name: any
+spec:
+  template:
+    spec:
+      automountServiceAccountToken: false
+      # Kubernetes would add variables such as KAFKA_PORT, and Kafka reads them as its own settings.
+      enableServiceLinks: false
+      # LEARNING SHORTCUT: the control node plays the part of the managed services on AWS. So our own
+      # machines can go away without taking the databases with them.
+      nodeSelector: {node-role.kubernetes.io/control-plane: ""}
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, effect: NoSchedule}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}

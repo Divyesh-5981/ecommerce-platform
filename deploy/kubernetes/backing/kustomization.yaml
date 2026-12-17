@@ -17,7 +17,7 @@ configMapGenerator:
     behavior: merge
     files: [wrong-key.json]
 patches:
-  - path: without-rights.yaml
+  - path: every-program.yaml
     target: {kind: Deployment}
-  - path: without-rights.yaml
+  - path: every-program.yaml
     target: {kind: StatefulSet}
