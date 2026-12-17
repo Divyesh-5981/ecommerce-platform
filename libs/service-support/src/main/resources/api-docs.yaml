@@ -1,0 +1,6 @@
+springdoc:
+  default-produces-media-type: application/json
+  model-converters:
+    java-nullable-property-customizer:
+      # Off by default. Without it, the description hides that a value can be null.
+      enabled: true

@@ -1,5 +1,10 @@
 package io.github.divyesh5981.cart.cart;
 
+import static io.github.divyesh5981.cart.CartErrorCode.CART_FULL;
+import static io.github.divyesh5981.cart.CartErrorCode.CATALOG_UNAVAILABLE;
+import static io.github.divyesh5981.cart.CartErrorCode.PRODUCT_NOT_FOUND;
+
+import io.github.divyesh5981.cart.FailsWith;
 import io.github.divyesh5981.support.security.CustomerId;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -37,6 +42,7 @@ class CartController {
 
   @PutMapping("/items/{productId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @FailsWith({PRODUCT_NOT_FOUND, CART_FULL, CATALOG_UNAVAILABLE})
   void setQuantity(
       CustomerId customer,
       @PathVariable UUID productId,

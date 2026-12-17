@@ -1,5 +1,9 @@
 package io.github.divyesh5981.inventory.stock;
 
+import static io.github.divyesh5981.inventory.InventoryErrorCode.STOCK_BELOW_RESERVED;
+import static io.github.divyesh5981.inventory.InventoryErrorCode.STOCK_NOT_FOUND;
+
+import io.github.divyesh5981.inventory.FailsWith;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,11 +24,13 @@ class StockController {
   }
 
   @GetMapping("/{productId}")
+  @FailsWith(STOCK_NOT_FOUND)
   StockResponse find(@PathVariable UUID productId) {
     return stocks.find(productId);
   }
 
   @PutMapping("/{productId}")
+  @FailsWith(STOCK_BELOW_RESERVED)
   StockResponse setOnHand(
       @PathVariable UUID productId, @Valid @RequestBody SetStockRequest request) {
     return stocks.setOnHand(productId, request.onHand());

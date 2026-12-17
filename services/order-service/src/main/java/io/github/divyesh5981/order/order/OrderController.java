@@ -1,5 +1,16 @@
 package io.github.divyesh5981.order.order;
 
+import static io.github.divyesh5981.order.OrderErrorCode.CART_EMPTY;
+import static io.github.divyesh5981.order.OrderErrorCode.CART_UNAVAILABLE;
+import static io.github.divyesh5981.order.OrderErrorCode.CATALOG_UNAVAILABLE;
+import static io.github.divyesh5981.order.OrderErrorCode.EMAIL_NOT_VERIFIED;
+import static io.github.divyesh5981.order.OrderErrorCode.IDEMPOTENCY_KEY_REUSED;
+import static io.github.divyesh5981.order.OrderErrorCode.MIXED_CURRENCIES;
+import static io.github.divyesh5981.order.OrderErrorCode.ORDER_NOT_FOUND;
+import static io.github.divyesh5981.order.OrderErrorCode.PRICE_CHANGED;
+import static io.github.divyesh5981.order.OrderErrorCode.PRODUCT_NOT_FOR_SALE;
+
+import io.github.divyesh5981.order.FailsWith;
 import io.github.divyesh5981.support.security.CustomerId;
 import io.github.divyesh5981.support.web.PageResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,6 +20,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import java.net.URI;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,6 +47,17 @@ class OrderController {
 
   /** Accepted and not created, because Inventory has not decided yet. */
   @PostMapping
+  @ResponseStatus(HttpStatus.ACCEPTED)
+  @FailsWith({
+    CART_EMPTY,
+    PRODUCT_NOT_FOR_SALE,
+    MIXED_CURRENCIES,
+    PRICE_CHANGED,
+    EMAIL_NOT_VERIFIED,
+    IDEMPOTENCY_KEY_REUSED,
+    CART_UNAVAILABLE,
+    CATALOG_UNAVAILABLE
+  })
   ResponseEntity<OrderResponse> place(
       CustomerId customer,
       JwtAuthenticationToken login,
@@ -65,6 +89,7 @@ class OrderController {
   }
 
   @GetMapping("/{id}")
+  @FailsWith(ORDER_NOT_FOUND)
   OrderResponse find(CustomerId customer, @PathVariable UUID id) {
     return orders.find(customer, id);
   }

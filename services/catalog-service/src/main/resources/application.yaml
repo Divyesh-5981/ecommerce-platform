@@ -2,7 +2,7 @@ spring:
   application:
     name: catalog-service
   config:
-    import: classpath:token-checks.yaml,classpath:monitoring.yaml
+    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:api-docs.yaml
   datasource:
     url: ${CATALOG_DB_URL:jdbc:postgresql://localhost:5432/catalog}
     username: ${CATALOG_DB_USERNAME:catalog}

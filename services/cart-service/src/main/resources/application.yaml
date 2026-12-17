@@ -2,7 +2,7 @@ spring:
   application:
     name: cart-service
   config:
-    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:messaging.yaml
+    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:api-docs.yaml,classpath:messaging.yaml
   data:
     redis:
       host: ${CART_REDIS_HOST:localhost}

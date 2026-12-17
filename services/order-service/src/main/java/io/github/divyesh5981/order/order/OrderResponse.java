@@ -3,12 +3,13 @@ package io.github.divyesh5981.order.order;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /** The cancel reason is null unless the order is cancelled. */
 record OrderResponse(
     UUID id,
     OrderStatus status,
-    CancelReason cancelReason,
+    @Nullable CancelReason cancelReason,
     List<Item> items,
     Amount total,
     Instant createdAt) {

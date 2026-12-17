@@ -1,5 +1,10 @@
 package io.github.divyesh5981.catalog.product;
 
+import static io.github.divyesh5981.catalog.CatalogErrorCode.DUPLICATE_SKU;
+import static io.github.divyesh5981.catalog.CatalogErrorCode.PRODUCT_NOT_FOUND;
+import static io.github.divyesh5981.catalog.CatalogErrorCode.UNKNOWN_CATEGORY;
+
+import io.github.divyesh5981.catalog.FailsWith;
 import io.github.divyesh5981.support.web.PageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -34,6 +39,7 @@ class ProductController {
   }
 
   @GetMapping
+  @FailsWith(UNKNOWN_CATEGORY)
   PageResponse<ProductResponse> list(
       @RequestParam(required = false) String category,
       @RequestParam(defaultValue = "0") @Min(0) @Max(1_000) int page,
@@ -50,11 +56,14 @@ class ProductController {
   }
 
   @GetMapping("/{id}")
+  @FailsWith(PRODUCT_NOT_FOUND)
   ProductResponse find(@PathVariable UUID id) {
     return products.find(id);
   }
 
   @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  @FailsWith({UNKNOWN_CATEGORY, DUPLICATE_SKU})
   ResponseEntity<ProductResponse> create(
       @Valid @RequestBody CreateProductRequest request, HttpServletRequest http) {
     ProductResponse created = products.create(request);
@@ -63,12 +72,14 @@ class ProductController {
   }
 
   @PutMapping("/{id}")
+  @FailsWith({PRODUCT_NOT_FOUND, UNKNOWN_CATEGORY})
   ProductResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateProductRequest request) {
     return products.update(id, request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @FailsWith(PRODUCT_NOT_FOUND)
   void archive(@PathVariable UUID id) {
     products.archive(id);
   }

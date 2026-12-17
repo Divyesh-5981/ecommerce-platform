@@ -2,7 +2,7 @@ spring:
   application:
     name: order-service
   config:
-    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:messaging.yaml
+    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:api-docs.yaml,classpath:messaging.yaml
   datasource:
     url: ${ORDERS_DB_URL:jdbc:postgresql://localhost:5432/orders}
     username: ${ORDERS_DB_USERNAME:orders}
