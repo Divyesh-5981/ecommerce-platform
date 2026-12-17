@@ -2,6 +2,7 @@ package io.github.divyesh5981.catalog.support;
 
 import io.github.divyesh5981.support.test.FakeKeycloak;
 import io.github.divyesh5981.support.test.PostgresContainer;
+import io.github.divyesh5981.support.test.RedisServer;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -19,5 +20,5 @@ import org.springframework.context.annotation.Import;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
-@Import({PostgresContainer.class, RedisContainer.class, FakeKeycloak.Setup.class})
+@Import({PostgresContainer.class, RedisServer.class, FakeKeycloak.Setup.class})
 public @interface IntegrationTest {}

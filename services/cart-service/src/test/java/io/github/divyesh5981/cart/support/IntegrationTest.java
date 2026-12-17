@@ -2,6 +2,7 @@ package io.github.divyesh5981.cart.support;
 
 import io.github.divyesh5981.support.test.FakeKeycloak;
 import io.github.divyesh5981.support.test.KafkaContainers;
+import io.github.divyesh5981.support.test.RedisServer;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -23,7 +24,7 @@ import org.springframework.context.annotation.Import;
     })
 @AutoConfigureRestTestClient
 @Import({
-  RedisContainer.class,
+  RedisServer.class,
   KafkaContainers.class,
   FakeCatalog.Setup.class,
   FakeKeycloak.Setup.class
