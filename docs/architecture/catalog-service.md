@@ -50,7 +50,7 @@ erDiagram
 
 | Method | Path | Result |
 |---|---|---|
-| GET | `/api/v1/products?category=&page=&size=` | One page of active products |
+| GET | `/api/v1/products?q=&category=&minPrice=&maxPrice=&sort=&page=&size=` | One page of active products. Every part of the question is optional |
 | GET | `/api/v1/products/{id}` | One product, or 404. May be up to 60 seconds old |
 | GET | `/api/v1/products/lookup?ids=` | 1 to 50 products in one call. Never cached. Leaves out products that are missing or archived |
 | POST | `/api/v1/products` | 201 with the new product. 409 if the SKU exists |
@@ -89,3 +89,16 @@ Every service returns errors in the RFC 9457 "problem details" format, which Spr
 A missing `type` means `about:blank` in this standard, which is "see the status code".
 
 `code` is our addition. Clients should react to a stable code, not to text that may be reworded.
+
+## Search
+
+Postgres has a full-text search built in, so we need no second system for it. It stores the words of each product in an index, like the pages at the end of a book that list where each word appears.
+
+- **Word forms count as one.** "lamps" finds "lamp", and "des la" finds "Desk lamp" while somebody is still typing.
+- **The name is worth more than the description,** so a lamp comes before a shade that fits lamps.
+- **Signs are thrown away.** In a question to Postgres, `&` and `!` are commands, so a customer must never send them.
+- **How fast?** With 20,000 products, 4 ms for a rare word and 11 ms for one that 2,857 products have (17 December 2026, one laptop).
+
+**What it cannot do:** it does not forgive typing mistakes, and it knows only English. If customers need that, a search engine such as OpenSearch is the next step. It costs a second copy of the data that must be kept up to date.
+
+**Price limits compare plain numbers.** If prices came in several currencies, 100 yen would look more expensive than 2 dollars. All our prices are in dollars.
