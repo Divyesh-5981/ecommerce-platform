@@ -4,6 +4,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -84,10 +85,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
       WebRequest request) {
     List<FieldProblem> problems =
         exception.getAllErrors().stream()
-            .map(error ->
-                new FieldProblem(
-                    error instanceof FieldError field ? field.getField() : error.getObjectName(),
-                    error.getDefaultMessage()))
+            .map(error -> fieldProblem(error, error.getObjectName()))
             .toList();
     return validationFailed(exception, problems, headers, request);
   }
@@ -103,9 +101,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             .flatMap(result ->
                 result.getResolvableErrors().stream()
                     .map(error ->
-                        new FieldProblem(
-                            result.getMethodParameter().getParameterName(),
-                            error.getDefaultMessage())))
+                        fieldProblem(error, result.getMethodParameter().getParameterName())))
             .toList();
     return validationFailed(exception, problems, headers, request);
   }
@@ -131,6 +127,15 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     problem.setProperty("errors", problems);
     return handleExceptionInternal(
         exception, problem, headers, CommonErrorCode.VALIDATION_FAILED.status(), request);
+  }
+
+  /**
+   * An error inside a body names its own field. A wrong parameter only has the parameter's name.
+   */
+  private static FieldProblem fieldProblem(MessageSourceResolvable error, String parameter) {
+    return new FieldProblem(
+        error instanceof FieldError field ? field.getField() : parameter,
+        error.getDefaultMessage());
   }
 
   private static ProblemDetail problem(ErrorCode code, String detail) {
