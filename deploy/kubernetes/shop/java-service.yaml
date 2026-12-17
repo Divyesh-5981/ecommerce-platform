@@ -1,0 +1,63 @@
+# Every service gets these settings, so its own file only says what is special about it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: any
+spec:
+  strategy:
+    # First one new copy, then one old copy less. There are never fewer copies than we asked for.
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {part-of: shop}
+    spec:
+      # No service talks to Kubernetes, so none gets a key for it.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      # 5 seconds pause, up to 30 seconds for the last requests, and some time to close everything.
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+        # Copies of one service go to different machines, if there is room.
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {part-of: shop}
+          matchLabelKeys: [app, pod-template-hash]
+      containers:
+        - name: service
+          lifecycle:
+            preStop:
+              # Others need a moment to learn that this copy is leaving. Until then it keeps answering.
+              sleep: {seconds: 5}
+          startupProbe:
+            httpGet: {path: /livez, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            # Patient, because a restart is the last resort. It must not answer a short pause.
+            httpGet: {path: /livez, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            # No processor limit: Java needs far more of it at the start than later.
+            requests: {cpu: 100m, memory: 640Mi}
+            limits: {memory: 640Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 100Mi}

@@ -1,0 +1,39 @@
+# When a machine is emptied on purpose, one copy of api-gateway must keep running.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api-gateway
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: api-gateway}
+---
+# When a machine is emptied on purpose, one copy of catalog-service must keep running.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: catalog-service
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: catalog-service}
+---
+# When a machine is emptied on purpose, one copy of cart-service must keep running.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cart-service
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: cart-service}
+---
+# When a machine is emptied on purpose, one copy of order-service must keep running.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: order-service
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: order-service}

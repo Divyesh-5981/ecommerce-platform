@@ -1,0 +1,160 @@
+# Closed first. Then each service may reach only what it uses.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: closed
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# Browsers come here to log in, and every service fetches the keys that prove a token is real.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: all-may-call-keycloak
+spec:
+  podSelector:
+    matchLabels: {app: keycloak}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: http}
+---
+# So that you can read the emails at http://localhost:8025.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: all-may-read-the-mailbox
+spec:
+  podSelector:
+    matchLabels: {app: mailbox}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: http}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-use-postgres
+spec:
+  podSelector:
+    matchLabels: {app: postgres}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 5432}
+      from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shop}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [catalog-service, inventory-service, order-service, payment-service, notification-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-use-kafka
+spec:
+  podSelector:
+    matchLabels: {app: kafka}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 19092}
+      from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shop}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [cart-service, inventory-service, order-service, payment-service, notification-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-use-catalog-cache
+spec:
+  podSelector:
+    matchLabels: {app: catalog-cache}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 6379}
+      from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shop}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [catalog-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-use-cart-store
+spec:
+  podSelector:
+    matchLabels: {app: cart-store}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 6379}
+      from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shop}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [cart-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-use-limit-store
+spec:
+  podSelector:
+    matchLabels: {app: limit-store}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 6379}
+      from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shop}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [api-gateway]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-use-payment-provider
+spec:
+  podSelector:
+    matchLabels: {app: payment-provider}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 8080}
+      from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shop}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [payment-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-use-mailbox
+spec:
+  podSelector:
+    matchLabels: {app: mailbox}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: 1025}
+      from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: shop}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [notification-service]}

@@ -1,0 +1,19 @@
+# Our seven services, the same in every cluster. Addresses, passwords, images and the number of
+# copies come from the folder of that cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop
+resources:
+  - namespace.yaml
+  - api-gateway.yaml
+  - catalog-service.yaml
+  - cart-service.yaml
+  - inventory-service.yaml
+  - order-service.yaml
+  - payment-service.yaml
+  - notification-service.yaml
+  - disruption.yaml
+  - network.yaml
+patches:
+  - path: java-service.yaml
+    target: {kind: Deployment}

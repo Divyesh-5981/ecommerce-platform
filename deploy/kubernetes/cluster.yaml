@@ -1,0 +1,16 @@
+# A local cluster. Each node is a Docker container. Start it with scripts/kubernetes.sh up
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: shop
+nodes:
+  - role: control-plane
+    image: &node kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    # The same addresses as in Compose, so the same tests run against both.
+    extraPortMappings:
+      - {listenAddress: 127.0.0.1, hostPort: 8000, containerPort: 30000}
+      - {listenAddress: 127.0.0.1, hostPort: 8180, containerPort: 30180}
+      - {listenAddress: 127.0.0.1, hostPort: 8025, containerPort: 30025}
+  - role: worker
+    image: *node
+  - role: worker
+    image: *node

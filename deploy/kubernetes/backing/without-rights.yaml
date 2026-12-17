@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Any
+metadata:
+  name: any
+spec:
+  template:
+    spec:
+      automountServiceAccountToken: false
+      # Kubernetes would add variables such as KAFKA_PORT, and Kafka reads them as its own settings.
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}

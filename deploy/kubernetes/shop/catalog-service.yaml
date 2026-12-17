@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+spec:
+  selector:
+    matchLabels: {app: catalog-service}
+  template:
+    metadata:
+      labels: {app: catalog-service}
+    spec:
+      containers:
+        - name: service
+          image: catalog-service
+          ports:
+            - {name: http, containerPort: 8081}
+          envFrom:
+            - configMapRef: {name: settings}
+            - secretRef: {name: catalog-service-passwords}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+spec:
+  selector: {app: catalog-service}
+  ports:
+    - {name: http, port: 8081, targetPort: http}
+---
+# Everyone looks at products, few people buy. So only this service needs more copies on a busy day.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: catalog-service
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: catalog-service}
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        # A fixed amount, not a share of the 0.1 that we reserve. Every start would go over that.
+        target: {type: AverageValue, averageValue: 500m}

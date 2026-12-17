@@ -1,0 +1,10 @@
+# The local cluster reads the same files as Compose.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: create-databases
+    files: [postgres/create-databases.sh]
+  - name: shop-realm
+    files: [keycloak/shop-realm.json]
+  - name: provider-answers
+    files: [payment-provider/mappings/charges.json]

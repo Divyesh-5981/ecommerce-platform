@@ -1,0 +1,63 @@
+# LEARNING SHORTCUT: one server without backups. Production uses a managed database or an operator.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      securityContext: {runAsUser: 70, runAsGroup: 70, fsGroup: 70}
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine
+          envFrom:
+            - secretRef: {name: database-passwords}
+          ports:
+            - containerPort: 5432
+          readinessProbe: &answers
+            # Over TCP, because the first start runs a temporary server that only listens on a socket.
+            exec: {command: [pg_isready, -h, 127.0.0.1, -U, postgres]}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            <<: *answers
+            initialDelaySeconds: 60
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql}
+            - {name: create-databases, mountPath: /docker-entrypoint-initdb.d}
+            - {name: runtime, mountPath: /var/run/postgresql}
+            - {name: runtime, mountPath: /tmp}
+      volumes:
+        - name: create-databases
+          configMap: {name: create-databases}
+        - name: runtime
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 5Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  clusterIP: None
+  selector: {app: postgres}
+  ports:
+    - port: 5432

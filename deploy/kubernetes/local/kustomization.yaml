@@ -1,0 +1,23 @@
+# The whole shop on one computer. scripts/kubernetes.sh writes the folder generated.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../shop
+  - ../backing
+  - network.yaml
+components:
+  - generated
+configMapGenerator:
+  - name: settings
+    namespace: shop
+    envs: [settings.env]
+replicas:
+  - {name: api-gateway, count: 2}
+  - {name: cart-service, count: 2}
+  - {name: order-service, count: 2}
+patches:
+  # The port of cluster.yaml that leads to http://localhost:8000.
+  - target: {kind: Service, name: api-gateway}
+    patch: |
+      - {op: add, path: /spec/type, value: NodePort}
+      - {op: add, path: /spec/ports/0/nodePort, value: 30000}

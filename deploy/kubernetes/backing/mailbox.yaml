@@ -1,0 +1,44 @@
+# LEARNING SHORTCUT: takes every email and delivers none. Read them at http://localhost:8025.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailbox
+spec:
+  selector:
+    matchLabels: {app: mailbox}
+  template:
+    metadata:
+      labels: {app: mailbox}
+    spec:
+      securityContext: {runAsUser: 1000, runAsGroup: 1000}
+      containers:
+        - name: mailpit
+          image: axllent/mailpit:v1.35.1
+          ports:
+            - {name: smtp, containerPort: 1025}
+            - {name: http, containerPort: 8025}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mailbox
+spec:
+  type: NodePort
+  selector: {app: mailbox}
+  ports:
+    - {name: smtp, port: 1025}
+    - {name: http, port: 8025, nodePort: 30025}

@@ -1,0 +1,23 @@
+# What our services need. Only for a local machine: on AWS, managed services take this place.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop-backing
+resources:
+  - namespace.yaml
+  - ../../../docker
+  - postgres.yaml
+  - redis.yaml
+  - kafka.yaml
+  - keycloak.yaml
+  - payment-provider.yaml
+  - mailbox.yaml
+  - network.yaml
+configMapGenerator:
+  - name: provider-answers
+    behavior: merge
+    files: [wrong-key.json]
+patches:
+  - path: without-rights.yaml
+    target: {kind: Deployment}
+  - path: without-rights.yaml
+    target: {kind: StatefulSet}

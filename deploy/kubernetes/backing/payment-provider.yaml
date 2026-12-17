@@ -1,0 +1,62 @@
+# LEARNING SHORTCUT: plays a provider such as Stripe, with fixed answers. No money moves.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-provider
+spec:
+  selector:
+    matchLabels: {app: payment-provider}
+  template:
+    metadata:
+      labels: {app: payment-provider}
+    spec:
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
+      initContainers:
+        # A real provider refuses a wrong key. This writes our key into that answer.
+        - name: learn-our-key
+          image: &image wiremock/wiremock:3.13.3
+          command: [sh, -c, 'cp /answers/charges.json /mappings && sed "s|OUR_KEY|$PAYMENT_PROVIDER_KEY|" /answers/wrong-key.json > /mappings/wrong-key.json']
+          env:
+            - name: PAYMENT_PROVIDER_KEY
+              valueFrom:
+                secretKeyRef: {name: provider-key, key: PAYMENT_PROVIDER_KEY}
+          securityContext: &closed
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: answers, mountPath: /answers}
+            - {name: mappings, mountPath: /mappings}
+      containers:
+        - name: wiremock
+          image: *image
+          # HTTP/2 without encryption is off, because WireMock then breaks off requests with a body.
+          args: [--disable-banner, --disable-http2-plain, --max-request-journal-entries, "1000"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /__admin/health, port: 8080}
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: 50m, memory: 512Mi}
+            limits: {memory: 512Mi}
+          securityContext: *closed
+          volumeMounts:
+            - {name: mappings, mountPath: /home/wiremock/mappings}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: answers
+          configMap: {name: provider-answers}
+        - name: mappings
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-provider
+spec:
+  selector: {app: payment-provider}
+  ports:
+    - port: 8080

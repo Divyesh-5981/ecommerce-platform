@@ -1,0 +1,149 @@
+# Closed first: no service may call or be called. Then each way that the shop needs is opened.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: closed
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: all-may-look-up-names
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-call-api-gateway
+spec:
+  podSelector:
+    matchLabels: {app: api-gateway}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: http}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-call-catalog-service
+spec:
+  podSelector:
+    matchLabels: {app: catalog-service}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: http}
+      from:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [api-gateway, cart-service, order-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-call-cart-service
+spec:
+  podSelector:
+    matchLabels: {app: cart-service}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: http}
+      from:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [api-gateway, order-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-call-inventory-service
+spec:
+  podSelector:
+    matchLabels: {app: inventory-service}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: http}
+      from:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [api-gateway]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: who-may-call-order-service
+spec:
+  podSelector:
+    matchLabels: {app: order-service}
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {port: http}
+      from:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [api-gateway]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: whom-api-gateway-may-call
+spec:
+  podSelector:
+    matchLabels: {app: api-gateway}
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - {port: http}
+      to:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [catalog-service, cart-service, inventory-service, order-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: whom-cart-service-may-call
+spec:
+  podSelector:
+    matchLabels: {app: cart-service}
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - {port: http}
+      to:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [catalog-service]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: whom-order-service-may-call
+spec:
+  podSelector:
+    matchLabels: {app: order-service}
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - {port: http}
+      to:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [catalog-service, cart-service]}

@@ -1,0 +1,9 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/charges",
+    "headers": { "Authorization": { "doesNotMatch": "Bearer OUR_KEY" } }
+  },
+  "response": { "status": 401 }
+}
