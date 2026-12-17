@@ -8,7 +8,8 @@ spring:
       imperative:
         # Without this, Spring takes whatever it finds. Another client may repeat requests by itself.
         factory: jdk
-      connect-timeout: 500ms
+      # A lost first packet is sent again after one second. With less time, it becomes an error.
+      connect-timeout: 1500ms
       # Longer than the slowest answer Order can give while it waits for Cart and Catalog.
       read-timeout: 5s
   data:

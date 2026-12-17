@@ -71,7 +71,8 @@ public class ApiSecurityAutoConfiguration {
   @Bean
   JwkSetUriJwtDecoderBuilderCustomizer doNotWaitLongForKeys() {
     var requests = new SimpleClientHttpRequestFactory();
-    requests.setConnectTimeout(Duration.ofMillis(500));
+    // A lost first packet is sent again after one second. With less time, it becomes an error.
+    requests.setConnectTimeout(Duration.ofMillis(1500));
     requests.setReadTimeout(Duration.ofSeconds(1));
     return decoder -> decoder.restOperations(new RestTemplate(requests));
   }
