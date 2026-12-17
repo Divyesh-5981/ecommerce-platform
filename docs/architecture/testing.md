@@ -75,7 +75,7 @@ Then it waits until every order is decided and compares five places:
 | Our payments and the list of the payment provider | A customer who paid twice |
 | All orders and the mailbox | A customer who heard nothing, or the wrong thing |
 
-On 17 December 2026, on one laptop: 29,512 orders, and everything matched. 1,356 payments needed more than one try. For 44 of them, the provider had already taken the money, and the key stopped a second charge.
+On 17 December 2026, on one laptop: 29,512 orders, and everything matched. 1,356 payments needed more than one try. 44 times, we asked the provider for money that it had already taken, and the key stopped a second charge.
 
 **We checked the storm too.** We changed Payment so that a second try used a new key. The storm turned red and named 283 charges that belong to no payment. The database showed the same 283.
 
