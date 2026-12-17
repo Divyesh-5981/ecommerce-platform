@@ -1,5 +1,6 @@
 package io.github.divyesh5981.catalog.product;
 
+import io.github.divyesh5981.catalog.category.Category;
 import io.github.divyesh5981.catalog.category.CategoryService;
 import io.github.divyesh5981.support.web.PageResponse;
 import java.util.List;
@@ -9,19 +10,13 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
 class ProductService {
-
-  // Names repeat, so the id breaks ties. Without it a product could appear on two pages.
-  private static final Sort BY_NAME = Sort.by("name", "id");
 
   private static final String UNIQUE_SKU = "uk_product_sku";
 
@@ -33,14 +28,13 @@ class ProductService {
     this.categories = categories;
   }
 
-  PageResponse<ProductResponse> list(String categorySlug, int page, int size) {
-    Pageable pageable = PageRequest.of(page, size, BY_NAME);
-    Page<Product> found =
-        categorySlug == null
-            ? products.findByStatus(ProductStatus.ACTIVE, pageable)
-            : products.findByStatusAndCategory(
-                ProductStatus.ACTIVE, categories.requireBySlug(categorySlug), pageable);
-    return PageResponse.from(found.map(ProductResponse::from));
+  PageResponse<ProductResponse> list(ProductFilter filter, int page, int size) {
+    Category category =
+        filter.category() == null ? null : categories.requireBySlug(filter.category());
+    return PageResponse.from(
+        products
+            .findAll(filter.toSpecification(category), PageRequest.of(page, size, filter.sort()))
+            .map(ProductResponse::from));
   }
 
   List<ProductResponse> lookup(Set<UUID> ids) {

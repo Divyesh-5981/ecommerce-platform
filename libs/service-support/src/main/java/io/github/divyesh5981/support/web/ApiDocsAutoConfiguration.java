@@ -34,4 +34,14 @@ public class ApiDocsAutoConfiguration {
         .components(new Components().addSecuritySchemes(TOKEN, bearerToken))
         .addSecurityItem(new SecurityRequirement().addList(TOKEN));
   }
+
+  @Bean
+  CompleteRecords completeRecords() {
+    return new CompleteRecords();
+  }
+
+  @Bean
+  DescribedFailures describedFailures() {
+    return new DescribedFailures();
+  }
 }

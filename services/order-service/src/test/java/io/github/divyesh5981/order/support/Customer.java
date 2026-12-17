@@ -27,6 +27,25 @@ public record Customer(RestTestClient client, String id, String token) {
   }
 
   public ResponseSpec order(String key, String total, String currency, String paymentMethod) {
+    return send(
+        key,
+        """
+        {"expectedTotal": {"amount": %s, "currency": "%s"}, "paymentMethod": "%s"}
+        """
+            .formatted(total, currency, paymentMethod));
+  }
+
+  public ResponseSpec orderTo(String address, String key, String total) {
+    return send(
+        key,
+        """
+        {"expectedTotal": {"amount": %s, "currency": "USD"}, "paymentMethod": "pm_card_visa",
+         "deliveryAddress": %s}
+        """
+            .formatted(total, address));
+  }
+
+  private ResponseSpec send(String key, String order) {
     return client
         .post()
         .uri("/api/v1/orders")
@@ -37,11 +56,7 @@ public record Customer(RestTestClient client, String id, String token) {
           }
         })
         .contentType(MediaType.APPLICATION_JSON)
-        .body(
-            """
-            {"expectedTotal": {"amount": %s, "currency": "%s"}, "paymentMethod": "%s"}
-            """
-                .formatted(total, currency, paymentMethod))
+        .body(order)
         .exchange();
   }
 

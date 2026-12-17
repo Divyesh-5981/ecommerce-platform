@@ -1,0 +1,706 @@
+[
+  {
+    "sku": "BOOK-001",
+    "name": "The Lighthouse Keeper's Atlas",
+    "description": "Forty-two lighthouses, each with a map, a drawing and the story of the person who kept the lamp burning.",
+    "price": {
+      "amount": 24.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 40
+  },
+  {
+    "sku": "BOOK-002",
+    "name": "Bread on a Weekday",
+    "description": "Eighteen loaves that fit around a job. Every recipe says when to start and when you can leave the house.",
+    "price": {
+      "amount": 29.5,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 35
+  },
+  {
+    "sku": "BOOK-003",
+    "name": "A Field Guide to City Trees",
+    "description": "Learn to tell a lime from a plane tree on the way to work. Fits into a coat pocket.",
+    "price": {
+      "amount": 19.9,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 60
+  },
+  {
+    "sku": "BOOK-004",
+    "name": "The Quiet Garden",
+    "description": "How to plant a small space that looks after itself. With a plan for every month.",
+    "price": {
+      "amount": 32.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 4
+  },
+  {
+    "sku": "BOOK-005",
+    "name": "Letters from a Night Train",
+    "description": "A novel in postcards. Two strangers write to each other across nine countries.",
+    "price": {
+      "amount": 14.5,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 80
+  },
+  {
+    "sku": "BOOK-006",
+    "name": "Small Kitchens, Big Tables",
+    "description": "Sixty dishes for many people, made on two flames.",
+    "price": {
+      "amount": 35.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 22
+  },
+  {
+    "sku": "BOOK-007",
+    "name": "How Bridges Stand",
+    "description": "Explained with paper, string and drawings. For everyone who looks up when they drive across one.",
+    "price": {
+      "amount": 27.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 18
+  },
+  {
+    "sku": "BOOK-008",
+    "name": "The Colour Notebook",
+    "description": "A working book about mixing, matching and seeing colour, with blank pages to try it.",
+    "price": {
+      "amount": 18.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 55
+  },
+  {
+    "sku": "BOOK-009",
+    "name": "Winter Stories for Summer Nights",
+    "description": "Twelve short stories with snow in every one of them.",
+    "price": {
+      "amount": 16.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 3
+  },
+  {
+    "sku": "BOOK-010",
+    "name": "Knots You Will Use",
+    "description": "Only nine knots, but the right nine. Drawn step by step, for left and right hands.",
+    "price": {
+      "amount": 12.5,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 90
+  },
+  {
+    "sku": "BOOK-011",
+    "name": "The Bicycle Repair Reader",
+    "description": "Fix the five things that really break. No workshop needed.",
+    "price": {
+      "amount": 21.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 30
+  },
+  {
+    "sku": "BOOK-012",
+    "name": "Maps of Imaginary Places",
+    "description": "Islands, cities and train lines that never existed, drawn as if they did.",
+    "price": {
+      "amount": 38.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 12
+  },
+  {
+    "sku": "BOOK-013",
+    "name": "One Pot, Four Seasons",
+    "description": "A soup or a stew for every week of the year.",
+    "price": {
+      "amount": 26.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 44
+  },
+  {
+    "sku": "BOOK-014",
+    "name": "The Sleep of Animals",
+    "description": "How whales, swifts and hedgehogs rest. A picture book for curious adults.",
+    "price": {
+      "amount": 22.5,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 0
+  },
+  {
+    "sku": "BOOK-015",
+    "name": "Handwriting for Grown-ups",
+    "description": "Ten minutes a day until people can read your notes again.",
+    "price": {
+      "amount": 15.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 65
+  },
+  {
+    "sku": "BOOK-016",
+    "name": "The Long Table",
+    "description": "Photographs of shared meals in twenty villages, with the recipes they were about.",
+    "price": {
+      "amount": 30.0,
+      "currency": "USD"
+    },
+    "category": "books",
+    "stock": 26
+  },
+  {
+    "sku": "ELEC-001",
+    "name": "Desk Lamp with Warm Dimmer",
+    "description": "Turns warmer as it gets darker, like a candle. Remembers your last setting.",
+    "price": {
+      "amount": 64.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 38
+  },
+  {
+    "sku": "ELEC-002",
+    "name": "Wooden Bluetooth Speaker",
+    "description": "Walnut case, one big button, twelve hours of music. Fills a kitchen, not the street.",
+    "price": {
+      "amount": 89.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 25
+  },
+  {
+    "sku": "ELEC-003",
+    "name": "Over-Ear Headphones",
+    "description": "Soft pads that you can replace. Folds flat and plays for thirty hours.",
+    "price": {
+      "amount": 149.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 16
+  },
+  {
+    "sku": "ELEC-004",
+    "name": "Pocket Radio",
+    "description": "Finds a station by itself and runs for weeks on two batteries.",
+    "price": {
+      "amount": 45.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 33
+  },
+  {
+    "sku": "ELEC-005",
+    "name": "Mechanical Keyboard, 75%",
+    "description": "Quiet switches, real key legends that do not wear off, and a cable you can unplug.",
+    "price": {
+      "amount": 119.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 20
+  },
+  {
+    "sku": "ELEC-006",
+    "name": "Instant Camera",
+    "description": "Prints a picture the size of a credit card in ninety seconds.",
+    "price": {
+      "amount": 99.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 5
+  },
+  {
+    "sku": "ELEC-007",
+    "name": "Travel Charger, Three Ports",
+    "description": "One plug for laptop, phone and watch. Comes with feet for the UK, the EU and the US.",
+    "price": {
+      "amount": 39.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 70
+  },
+  {
+    "sku": "ELEC-008",
+    "name": "Alarm Clock without an App",
+    "description": "A dial, a button and a light that slowly gets brighter.",
+    "price": {
+      "amount": 34.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 48
+  },
+  {
+    "sku": "ELEC-009",
+    "name": "E-Ink Weather Frame",
+    "description": "Shows the next three days and nothing else. Needs a charge twice a year.",
+    "price": {
+      "amount": 129.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 0
+  },
+  {
+    "sku": "ELEC-010",
+    "name": "USB Microphone",
+    "description": "Plug it in and talk. A light tells you when you are muted.",
+    "price": {
+      "amount": 79.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 19
+  },
+  {
+    "sku": "ELEC-011",
+    "name": "Portable Projector",
+    "description": "A two-metre picture from a box that fits into a hand.",
+    "price": {
+      "amount": 279.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 7
+  },
+  {
+    "sku": "ELEC-012",
+    "name": "Wireless Charging Tray",
+    "description": "Cork on top, so that keys and coins have a place as well.",
+    "price": {
+      "amount": 49.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 36
+  },
+  {
+    "sku": "ELEC-013",
+    "name": "Film Scanner",
+    "description": "Turns a roll of negatives into files in about five minutes.",
+    "price": {
+      "amount": 159.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 9
+  },
+  {
+    "sku": "ELEC-014",
+    "name": "Smart Plug, Pair",
+    "description": "Measures what your old fridge really uses. Works in your own network, without a cloud.",
+    "price": {
+      "amount": 29.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 85
+  },
+  {
+    "sku": "ELEC-015",
+    "name": "Turntable",
+    "description": "Two speeds, a good needle and a lid that stays open where you leave it.",
+    "price": {
+      "amount": 219.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 11
+  },
+  {
+    "sku": "ELEC-016",
+    "name": "Solar Power Bank",
+    "description": "Charges a phone three times. The sun is the backup, not the plan.",
+    "price": {
+      "amount": 55.0,
+      "currency": "USD"
+    },
+    "category": "electronics",
+    "stock": 42
+  },
+  {
+    "sku": "HOME-001",
+    "name": "Stoneware Mug",
+    "description": "Thrown by hand, so no two are the same. Holds a big coffee and survives the dishwasher.",
+    "price": {
+      "amount": 18.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 120
+  },
+  {
+    "sku": "HOME-002",
+    "name": "Linen Tea Towels, Set of Three",
+    "description": "Get softer with every wash and dry a glass without streaks.",
+    "price": {
+      "amount": 26.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 75
+  },
+  {
+    "sku": "HOME-003",
+    "name": "Cast Iron Pan, 26 cm",
+    "description": "Already seasoned. Heavy, honest, and older than you when you pass it on.",
+    "price": {
+      "amount": 58.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 24
+  },
+  {
+    "sku": "HOME-004",
+    "name": "Oak Cutting Board",
+    "description": "One piece of oak with a groove for the juice. Oil it twice a year.",
+    "price": {
+      "amount": 46.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 31
+  },
+  {
+    "sku": "HOME-005",
+    "name": "Wool Throw",
+    "description": "Woven from leftover yarn, so the stripes differ from one to the next.",
+    "price": {
+      "amount": 95.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 14
+  },
+  {
+    "sku": "HOME-006",
+    "name": "Beeswax Candles, Pair",
+    "description": "Burn for eight hours each and smell faintly of honey.",
+    "price": {
+      "amount": 16.5,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 88
+  },
+  {
+    "sku": "HOME-007",
+    "name": "Glass Carafe",
+    "description": "The lid is also the cup. Made for the bedside table.",
+    "price": {
+      "amount": 32.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 40
+  },
+  {
+    "sku": "HOME-008",
+    "name": "Enamel Colander",
+    "description": "Stands on its own three feet in the sink.",
+    "price": {
+      "amount": 28.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 52
+  },
+  {
+    "sku": "HOME-009",
+    "name": "Paper Lampshade",
+    "description": "Folded, not glued. Fits every lamp with a normal ring.",
+    "price": {
+      "amount": 42.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 5
+  },
+  {
+    "sku": "HOME-010",
+    "name": "Woven Laundry Basket",
+    "description": "Seagrass with two handles that do not scratch.",
+    "price": {
+      "amount": 54.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 17
+  },
+  {
+    "sku": "HOME-011",
+    "name": "Plant Pot with Saucer",
+    "description": "Unglazed clay that shows when the plant is thirsty.",
+    "price": {
+      "amount": 24.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 66
+  },
+  {
+    "sku": "HOME-012",
+    "name": "Espresso Maker for Two",
+    "description": "For the stove. Four parts, and you can buy each one again.",
+    "price": {
+      "amount": 37.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 45
+  },
+  {
+    "sku": "HOME-013",
+    "name": "Wall Clock, Silent",
+    "description": "No ticking. The hands are easy to read from across the room.",
+    "price": {
+      "amount": 48.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 27
+  },
+  {
+    "sku": "HOME-014",
+    "name": "Brass Hooks, Set of Four",
+    "description": "For coats, bags and everything else that lives on a chair.",
+    "price": {
+      "amount": 22.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 93
+  },
+  {
+    "sku": "HOME-015",
+    "name": "Cotton Bath Towel",
+    "description": "Thick enough to be warm, thin enough to be dry by the evening.",
+    "price": {
+      "amount": 34.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 0
+  },
+  {
+    "sku": "HOME-016",
+    "name": "Folding Step Stool",
+    "description": "Reaches the top shelf and then hides behind a door.",
+    "price": {
+      "amount": 68.0,
+      "currency": "USD"
+    },
+    "category": "home",
+    "stock": 21
+  },
+  {
+    "sku": "TOYS-001",
+    "name": "Wooden Train Set",
+    "description": "Eighteen pieces of track, a bridge and an engine with a magnet that really pulls.",
+    "price": {
+      "amount": 52.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 34
+  },
+  {
+    "sku": "TOYS-002",
+    "name": "Building Blocks, 50 Pieces",
+    "description": "Beech, unpainted, and sanded until nothing can splinter.",
+    "price": {
+      "amount": 39.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 47
+  },
+  {
+    "sku": "TOYS-003",
+    "name": "Stuffed Bear",
+    "description": "Small enough for a backpack. Can be washed at forty degrees, which it will need.",
+    "price": {
+      "amount": 29.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 58
+  },
+  {
+    "sku": "TOYS-004",
+    "name": "Star Puzzle, 500 Pieces",
+    "description": "The northern sky. The box has a map for when you get lost.",
+    "price": {
+      "amount": 21.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 41
+  },
+  {
+    "sku": "TOYS-005",
+    "name": "Wind-up Robot",
+    "description": "Walks, stops and turns. No batteries, ever.",
+    "price": {
+      "amount": 17.5,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 100
+  },
+  {
+    "sku": "TOYS-006",
+    "name": "Balance Stones",
+    "description": "Sixteen uneven stones made of wood. Harder than it looks, at any age.",
+    "price": {
+      "amount": 33.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 28
+  },
+  {
+    "sku": "TOYS-007",
+    "name": "Watercolour Set for Children",
+    "description": "Twelve strong colours, one good brush, and paper that does not curl.",
+    "price": {
+      "amount": 19.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 72
+  },
+  {
+    "sku": "TOYS-008",
+    "name": "Kite with Long Tail",
+    "description": "Flies in little wind and comes down softly.",
+    "price": {
+      "amount": 27.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 36
+  },
+  {
+    "sku": "TOYS-009",
+    "name": "Marble Run",
+    "description": "Build it higher, then listen. Forty-five parts and twenty marbles.",
+    "price": {
+      "amount": 44.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 4
+  },
+  {
+    "sku": "TOYS-010",
+    "name": "Memory Game, Birds",
+    "description": "Thirty-two pairs, with the name of each bird in four languages.",
+    "price": {
+      "amount": 18.5,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 63
+  },
+  {
+    "sku": "TOYS-011",
+    "name": "Dollhouse Kitchen",
+    "description": "A stove, a sink and a table, with pans the size of a coin.",
+    "price": {
+      "amount": 49.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 13
+  },
+  {
+    "sku": "TOYS-012",
+    "name": "Spinning Top, Set of Three",
+    "description": "Turned from three kinds of wood. The smallest one wins.",
+    "price": {
+      "amount": 14.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 110
+  },
+  {
+    "sku": "TOYS-013",
+    "name": "Shape Sorter",
+    "description": "Nine shapes, nine holes, and no plastic.",
+    "price": {
+      "amount": 31.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 39
+  },
+  {
+    "sku": "TOYS-014",
+    "name": "Hand Puppets, Fox and Hen",
+    "description": "Fit a small hand and a large one. The plot is up to you.",
+    "price": {
+      "amount": 36.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 0
+  },
+  {
+    "sku": "TOYS-015",
+    "name": "Magnetic Tiles, 40 Pieces",
+    "description": "See-through colours that throw light on the wall.",
+    "price": {
+      "amount": 57.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 23
+  },
+  {
+    "sku": "TOYS-016",
+    "name": "Skipping Rope",
+    "description": "Cotton rope and wooden handles. Long enough for two.",
+    "price": {
+      "amount": 12.0,
+      "currency": "USD"
+    },
+    "category": "toys",
+    "stock": 95
+  }
+]

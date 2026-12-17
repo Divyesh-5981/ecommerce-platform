@@ -37,7 +37,7 @@ spring:
             - id: inventory
               uri: ${INVENTORY_URL:http://localhost:8083}
               predicates:
-                - Path=/api/*/stock/**
+                - Path=/api/*/stock/**,/api/*/availability
             - id: order
               uri: ${ORDER_URL:http://localhost:8084}
               predicates:
@@ -81,6 +81,8 @@ springdoc:
 
 # Why these numbers: docs/architecture/request-limits.md
 limits:
+  # Whoever knows it may say for which guest a request is made. Empty means nobody may.
+  storefront-key: ${STOREFRONT_GATEWAY_KEY:}
   customer:
     burst: 100
     per-minute: 300

@@ -81,6 +81,7 @@ final class LoginPage {
             Map.of(
                 "grant_type", "authorization_code",
                 "client_id", CLIENT,
+                "client_secret", Settings.secret("STOREFRONT_LOGIN_SECRET"),
                 "redirect_uri", BACK_TO,
                 "code", code,
                 "code_verifier", secret));

@@ -97,6 +97,7 @@ class GatewayIT {
     "/api/v1/cart/items/42, cart",
     "/docs/cart, cart",
     "/api/v1/stock/42, inventory",
+    "/api/v1/availability?ids=42, inventory",
     "/docs/inventory, inventory",
     "/api/v1/orders, order",
     "/api/v1/orders/42, order",

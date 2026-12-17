@@ -15,7 +15,7 @@ final class Accounts {
   private final RestClient keycloak = RestClient.create(Settings.LOGIN.replace("/realms/shop", ""));
   private final String token = logInAsAdmin();
 
-  void open(String name) {
+  void open(String email) {
     try {
       keycloak
           .post()
@@ -24,14 +24,12 @@ final class Accounts {
           .contentType(MediaType.APPLICATION_JSON)
           .body(
               Map.of(
-                  "username",
-                  name,
                   "email",
-                  name + "@example.com",
+                  email,
                   "emailVerified",
                   true,
                   "firstName",
-                  name,
+                  "Restless",
                   "lastName",
                   "Storm",
                   "enabled",

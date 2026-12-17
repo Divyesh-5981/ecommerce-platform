@@ -87,6 +87,7 @@ A reservation locks the stock rows, checks them all and takes all or nothing. Ro
 | GET | `/api/v1/orders/{id}` | Customer | Own order. 404 for someone else's |
 | GET | `/api/v1/stock/{productId}` | Admin | Stock of one product |
 | PUT | `/api/v1/stock/{productId}` | Admin | Sets `on_hand` |
+| GET | `/api/v1/availability?ids=` | Everyone | `IN_STOCK`, `LOW` (5 or fewer) or `OUT` for up to 50 products. Never the number, because competitors read it too |
 
 Someone else's order is 404 and not 403, because 403 would confirm that the order exists.
 

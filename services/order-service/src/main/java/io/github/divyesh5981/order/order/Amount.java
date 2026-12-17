@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /** How money looks in requests and answers. */
 record Amount(
     @NotNull @Positive @Digits(integer = 15, fraction = 4) BigDecimal amount,
-    @NotNull @Pattern(regexp = "[A-Z]{3}", message = "must be three capital letters")
+    @NotNull @Pattern(regexp = "^[A-Z]{3}$", message = "must be three capital letters")
         String currency) {
 
   /** 49 and 49.00 are the same amount, which equals() would deny. */

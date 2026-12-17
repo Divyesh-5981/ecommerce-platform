@@ -27,3 +27,6 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0021](0021-nextjs-storefront-with-its-own-server.md) | A Next.js storefront that keeps the login on its server | Accepted |
 | [0022](0022-tools-of-the-storefront.md) | The tools of the storefront | Accepted |
 | [0023](0023-content-security-policy-with-a-nonce.md) | A content security policy with a nonce | Accepted |
+| [0024](0024-product-search-in-postgres.md) | Product search in Postgres | Accepted |
+| [0025](0025-guest-address-with-a-key.md) | The storefront names its guests, and proves who it is | Accepted |
+| [0026](0026-delivery-address-is-optional-first.md) | The delivery address is optional first | Accepted |

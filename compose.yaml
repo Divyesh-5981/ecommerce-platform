@@ -145,6 +145,7 @@ services:
       SHOP_USER_PASSWORD: ${SHOP_USER_PASSWORD}
       SMOKE_CUSTOMER_SECRET: ${SMOKE_CUSTOMER_SECRET}
       SMOKE_ADMIN_SECRET: ${SMOKE_ADMIN_SECRET}
+      STOREFRONT_LOGIN_SECRET: ${STOREFRONT_LOGIN_SECRET:?compare your .env with .env.example}
     ports:
       - "127.0.0.1:8180:8080"
     volumes:
@@ -322,6 +323,7 @@ services:
       # Not listed under depends_on, because the shop must also work without limits.
       LIMITS_REDIS_HOST: limit-store
       LIMITS_REDIS_PORT: 6379
+      STOREFRONT_GATEWAY_KEY: ${STOREFRONT_GATEWAY_KEY}
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

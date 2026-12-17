@@ -2,7 +2,7 @@ spring:
   application:
     name: inventory-service
   config:
-    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:messaging.yaml
+    import: classpath:token-checks.yaml,classpath:monitoring.yaml,classpath:api-docs.yaml,classpath:messaging.yaml
   datasource:
     url: ${INVENTORY_DB_URL:jdbc:postgresql://localhost:5432/inventory}
     username: ${INVENTORY_DB_USERNAME:inventory}

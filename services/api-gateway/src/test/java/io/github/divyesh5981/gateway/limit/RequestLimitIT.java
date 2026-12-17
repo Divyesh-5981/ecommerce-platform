@@ -4,6 +4,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.any;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.matching;
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -24,6 +25,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,6 +44,7 @@ import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 @SpringBootTest(
     webEnvironment = WebEnvironment.RANDOM_PORT,
     properties = {
+      "limits.storefront-key=the-key",
       "limits.customer.burst=5",
       "limits.customer.per-minute=2",
       "limits.orders.burst=2",
@@ -164,6 +168,45 @@ class RequestLimitIT {
   }
 
   @Test
+  void givesEveryGuestOfTheStorefrontTheirOwnBucket() {
+    useUpTheBucketOf("203.0.113.1");
+
+    expect(HttpStatus.OK, askFor("203.0.113.2", "the-key"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "a-guess"})
+  void doesNotBelieveAnAddressWithoutTheRightKey(String key) {
+    useUpTheBucketOfThisAddress();
+
+    boolean refusedOnce =
+        IntStream.range(0, 100)
+            .anyMatch(i ->
+                askFor("203.0.114." + i, key)
+                    .returnResult(Void.class)
+                    .getStatus()
+                    .isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS));
+    assertThat(refusedOnce).isTrue();
+  }
+
+  @Test
+  void answersEvenIfTheStorefrontSendsNonsense() {
+    useUpTheBucketOf("203.0.113.4");
+
+    assertThat(askFor("unknown", "the-key").returnResult(Void.class).getStatus())
+        .isIn(HttpStatus.OK, HttpStatus.TOO_MANY_REQUESTS);
+  }
+
+  @Test
+  void keepsTheKeyAndTheAddressAwayFromTheServices() {
+    expect(HttpStatus.OK, askFor("203.0.113.3", "the-key"));
+
+    SERVICES.verify(0, anyRequestedFor(anyUrl()).withHeader(CallerAddress.KEY, matching(".*")));
+    SERVICES.verify(
+        0, anyRequestedFor(anyUrl()).withHeader(CallerAddress.CUSTOMER_ADDRESS, matching(".*")));
+  }
+
+  @Test
   void doesNotLetAFalseTokenUseUpTheRequestsOfACustomer() {
     String victim = UUID.randomUUID().toString();
     for (int i = 0; i < CUSTOMER_BURST + 1; i++) {
@@ -196,8 +239,28 @@ class RequestLimitIT {
         .untilAsserted(() -> expect(HttpStatus.TOO_MANY_REQUESTS, HttpMethod.GET, PRODUCTS, null));
   }
 
+  private void useUpTheBucketOf(String guest) {
+    await()
+        .pollInSameThread()
+        .pollInterval(Duration.ofMillis(1))
+        .untilAsserted(() -> expect(HttpStatus.TOO_MANY_REQUESTS, askFor(guest, "the-key")));
+  }
+
+  private ResponseSpec askFor(String guest, String key) {
+    return client
+        .get()
+        .uri(PRODUCTS)
+        .header(CallerAddress.CUSTOMER_ADDRESS, guest)
+        .header(CallerAddress.KEY, key)
+        .exchange();
+  }
+
   private void expect(HttpStatus status, HttpMethod method, String path, String token) {
-    call(method, path, token).expectStatus().isEqualTo(status);
+    expect(status, call(method, path, token));
+  }
+
+  private static void expect(HttpStatus status, ResponseSpec answer) {
+    answer.expectStatus().isEqualTo(status);
   }
 
   private ResponseSpec call(HttpMethod method, String path, String token) {

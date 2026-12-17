@@ -3,6 +3,16 @@
   "enabled": true,
   "accessTokenLifespan": 300,
   "bruteForceProtected": true,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "smtpServer": {
+    "host": "mailbox",
+    "port": "1025",
+    "from": "shop@example.com",
+    "fromDisplayName": "Oddment"
+  },
   "roles": {
     "realm": [
       {
@@ -14,17 +24,17 @@
   "clients": [
     {
       "clientId": "storefront",
-      "publicClient": true,
+      "description": "The storefront's server. The browser never gets a token",
+      "secret": "${STOREFRONT_LOGIN_SECRET}",
+      "publicClient": false,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://localhost:3000/*"
       ],
-      "webOrigins": [
-        "http://localhost:3000"
-      ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
       },
       "protocolMappers": [
         {

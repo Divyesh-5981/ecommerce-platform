@@ -64,3 +64,49 @@ We broke each one on purpose. A check that was never red proves nothing.
 - "How do you keep a frontend fast?" Do not start with `useMemo`. Say: a budget that fails the build, measured on a slow phone, and how you saw it fail.
 - "What does a CSP protect you from?" From a script that somebody got into the page. It does not stop the script from getting in. React does that, because it writes text as text. Two locks on one door.
 - "How do you protect yourself from bad packages?" Exact versions, a lockfile, a week of waiting, no install scripts, and few packages at all. Then name the exception for security fixes, because it shows that you understand the rule.
+
+## 11.2 What the backend had to learn
+
+The storefront needed five things that the API did not have. All of them add something, so old callers still work.
+
+| Change | Why the storefront needs it |
+|---|---|
+| A correct description of the API | TypeScript types are generated from it. A wrong description makes wrong types |
+| Search, sorting and price limits | Nobody turns 10 pages to find a lamp |
+| Availability for everyone | "Only a few left", without telling competitors the number |
+| A delivery address | A parcel needs one |
+| A login with a secret, and sign-up | So far, only three test accounts existed |
+
+### The description tells the truth now
+
+- **What:** before, it said that every part of an answer may be missing, and it listed no error at all. Now each part is required unless it has `@Nullable`, and each endpoint names its error codes with `@FailsWith`.
+- **How it works:** `@FailsWith` takes values of the service's own enum. A code that does not exist does not compile. A test checks that each code of the enum appears on some endpoint.
+- **Why not write the description by hand?** Then there are two truths, and the one that nobody runs goes out of date.
+
+### An address that old callers do not send
+
+`deliveryAddress` is optional, although a shop wants one for every order. If we made it required, each caller would break at the moment we deploy. The safe way has three steps: accept it, change all callers, then require it. This is called expand and contract, and it works for tables too. We stand after the first step: the storefront will send one, and our test scripts do not yet.
+
+The database checks that an address is complete or not there. Our code checks it as well, but code changes more often than a table.
+
+### Who is the guest?
+
+All guests now come from the server of the storefront. For the gateway, they look like one person with a thousand hands, and the limit would stop everybody. The [limits page](../architecture/request-limits.md) shows the way out: the storefront names the guest, and a key proves that it is the storefront.
+
+### What went wrong
+
+| Mistake | What happened | Better |
+|---|---|---|
+| The error named `request` and not the field | If a method also checks a header, Spring reports body errors in another form. Our form could not have shown the message at the right place. A new test found it, and the mistake was older than the test | Test error answers as closely as good answers |
+| A test for the index with four products | Postgres read all four, because that is faster. The test was red although the index was fine | Give the database enough rows before you ask for its plan |
+| "The build is red, so my change is bad" | All tests had passed. The test tool adds its results to an old file, and that file still held two failures from an experiment | Read which test failed. If there is none, look at the tool |
+| A pattern such as `[A-Z]{2}` in the description | Java compares it with the whole text. JavaScript is happy if a part fits, so "xxINxx" would pass. We saw it only in the generated code | Write `^` and `$`. A test checks every pattern now |
+| We changed branches while the tests were running | The tests may have read old files. The result was worth nothing, and we started again | One thing at a time in one folder |
+| The storm test could not log in | Since sign-up, the email is the login name. Keycloak ignored the name that the test chose. The five small journeys use older accounts, so they stayed green | After a change of the login, run every test that opens accounts |
+| We broke a protection, and the build failed | But only the formatter had complained. That proves nothing about the test | Look at what is red, not only that it is red |
+
+### Interview angle
+
+- "How do you change an API that others use?" Add, never change. Expand and contract, with the delivery address as the example.
+- "How do you keep frontend types and backend in step?" Generate them from the running code, and let the pipeline compare. Then say what you had to repair first: the description was wrong.
+- "How does the rate limit know the customer behind a proxy?" Never trust a header alone. Say who may send it, and how they prove it.

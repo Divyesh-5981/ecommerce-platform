@@ -22,12 +22,15 @@ class RequestLimiter implements HandlerInterceptor {
       PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/*/orders");
 
   private final Buckets buckets;
+  private final CallerAddress addresses;
   private final Rule customer;
   private final Rule orders;
   private final Rule address;
 
-  RequestLimiter(Buckets buckets, LimitProperties limits, MeterRegistry metrics) {
+  RequestLimiter(
+      Buckets buckets, CallerAddress addresses, LimitProperties limits, MeterRegistry metrics) {
     this.buckets = buckets;
+    this.addresses = addresses;
     this.customer = Rule.of("customer", limits.customer(), metrics);
     this.orders = Rule.of("orders", limits.orders(), metrics);
     this.address = Rule.of("address", limits.address(), metrics);
@@ -38,7 +41,7 @@ class RequestLimiter implements HandlerInterceptor {
       HttpServletRequest request, HttpServletResponse response, Object handler) {
     Principal caller = request.getUserPrincipal();
     if (caller == null) {
-      apply(address, AddressGroup.of(request.getRemoteAddr()), response);
+      apply(address, AddressGroup.of(addresses.of(request)), response);
       return true;
     }
     apply(customer, caller.getName(), response);

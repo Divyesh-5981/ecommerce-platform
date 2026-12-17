@@ -9,6 +9,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 
 /** Totals are kept per currency, because amounts in different currencies cannot be added. */
 record CartResponse(List<Item> items, List<Amount> totals, boolean pricesAvailable) {
@@ -26,9 +27,9 @@ record CartResponse(List<Item> items, List<Amount> totals, boolean pricesAvailab
       UUID productId,
       int quantity,
       Availability availability,
-      String name,
-      Amount price,
-      Amount total) {
+      @Nullable String name,
+      @Nullable Amount price,
+      @Nullable Amount total) {
 
     private static Item forSale(CatalogProduct product, int quantity) {
       BigDecimal price = product.price().amount();
