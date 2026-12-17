@@ -41,6 +41,13 @@
             <include>**/*Journey.java</include>
           </includes>
         </configuration>
+        <executions>
+          <execution>
+            <!-- There are no contracts here. With -Dit.test, every test would run twice. -->
+            <id>contracts</id>
+            <phase>none</phase>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

@@ -1,0 +1,18 @@
+# Only for scripts/storm.sh. No request limits, and the stand-ins remember everything, so that we can
+# count afterwards.
+services:
+  api-gateway:
+    environment:
+      LIMITS_CUSTOMER_BURST: 1000000
+      LIMITS_CUSTOMER_PERMINUTE: 1000000
+      LIMITS_ORDERS_BURST: 1000000
+      LIMITS_ORDERS_PERMINUTE: 1000000
+  payment-provider:
+    command: --disable-banner --disable-http2-plain --max-request-journal-entries 200000
+    environment:
+      JAVA_OPTS: -Xmx1g
+    mem_limit: 1500m
+  mailbox:
+    environment:
+      MP_MAX_MESSAGES: "0"
+    mem_limit: 512m

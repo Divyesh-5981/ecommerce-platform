@@ -61,6 +61,28 @@ They run against the system that Compose starts, only through its public address
 | Payment is down while somebody orders | Only a real stop and start shows that the order waits and then finishes |
 | One customer sends too much | Another customer must not notice |
 
+## The storm
+
+`scripts/storm.sh` is the hardest test. 24 customers order nonstop for two minutes, also with refused cards and with a product of which there are only 300 pieces. At the same time, every 11 seconds, one program is killed and a stand-in freezes: Order, Payment, Inventory, Kafka, Cart, Notification, Postgres and the Redis of the carts take turns.
+
+Then it waits until every order is decided and compares five places:
+
+| Must match | Finds |
+|---|---|
+| Orders that the customers got an answer for, and orders in the database | A lost or a doubled order |
+| Confirmed orders and reserved stock | Overselling, or stock that never came back |
+| Confirmed orders and successful payments | Goods without money, or money without goods |
+| Our payments and the list of the payment provider | A customer who paid twice |
+| All orders and the mailbox | A customer who heard nothing, or the wrong thing |
+
+On 17 December 2026, on one laptop: 29,512 orders, and everything matched. 1,356 payments needed more than one try. For 44 of them, the provider had already taken the money, and the key stopped a second charge.
+
+**We checked the storm too.** We changed Payment so that a second try used a new key. The storm turned red and named 283 charges that belong to no payment. The database showed the same 283.
+
+It is not in the pipeline. It takes six minutes, needs other settings for the limits, and loads the machine fully. Run it after a change to messages, payments or stock.
+
+## The smoke test
+
 `scripts/smoke-test.sh` is short. It answers one question in seconds: is this system up and can it sell? We will run it after each deployment in Phase 9.
 
 ## The pipeline

@@ -33,7 +33,44 @@ public final class LocalSystem {
     }
   }
 
-  private static void run(List<String> program, String... arguments)
+  /** Pulls the plug. The program has no chance to finish anything. Only in Compose. */
+  static void kill(String service) throws IOException, InterruptedException {
+    run(COMPOSE, "kill", service);
+  }
+
+  static void restart(String service) throws IOException, InterruptedException {
+    run(COMPOSE, "start", service);
+  }
+
+  /** The program stays there, but answers nothing. That is often worse than a dead one. */
+  static void freeze(String service) throws IOException, InterruptedException {
+    run(COMPOSE, "pause", service);
+  }
+
+  static void unfreeze(String service) throws IOException, InterruptedException {
+    run(COMPOSE, "unpause", service);
+  }
+
+  /** Looks straight into a database, as no service may do. Only a test may compare them all. */
+  static List<String[]> query(String database, String sql)
+      throws IOException, InterruptedException {
+    String rows =
+        run(
+            COMPOSE,
+            "exec",
+            "-T",
+            "postgres",
+            "psql",
+            "-U",
+            "postgres",
+            "-d",
+            database,
+            "-tAc",
+            sql);
+    return rows.lines().filter(row -> !row.isBlank()).map(row -> row.split("\\|", -1)).toList();
+  }
+
+  private static String run(List<String> program, String... arguments)
       throws IOException, InterruptedException {
     List<String> command = Stream.concat(program.stream(), Stream.of(arguments)).toList();
     Process process =
@@ -43,5 +80,6 @@ public final class LocalSystem {
             .start();
     String output = new String(process.getInputStream().readAllBytes());
     assertThat(process.waitFor()).as("%s: %s", command, output).isZero();
+    return output;
   }
 }
