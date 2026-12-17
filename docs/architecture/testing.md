@@ -43,6 +43,8 @@ The side that **receives** the data writes the contract, because it knows what i
 
 **The files are in git.** The receiver's test writes them new each time. The pipeline fails if the result differs from what was committed, so a change to a contract is always visible in a review.
 
+**Always run the whole test class.** If you start only one test of a class, Pact writes a contract with only that part.
+
 The payment provider has no contract test. A company such as Stripe does not run our tests. Its documentation is the contract.
 
 ## End-to-end journeys
@@ -69,4 +71,5 @@ flowchart LR
 
 - **Cheap checks come first.** A formatting mistake fails in seconds, not after ten minutes.
 - **The image scan fails for a serious weakness only if a fix exists.** We can act on that one. For the others we can only wait.
+- **The scanner reads a file and has no access to Docker.** Access to Docker is access to the whole machine, and in March 2026 a well-known scanner was [changed by attackers](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23). We also pin ours by digest, because a tag can be moved.
 - **The pipeline also runs once a week without a change.** New weaknesses are found in old code.
