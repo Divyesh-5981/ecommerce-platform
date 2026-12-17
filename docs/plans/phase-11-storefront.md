@@ -341,7 +341,7 @@ The pipeline fails if we go over them.
 |---|---|---|
 | LCP, the largest part is visible | Under 2.5 s | Lighthouse, phone, middle of five runs |
 | CLS, the page jumps | Under 0.1 | Lighthouse |
-| INP, reaction to a click | Under 200 ms | Playwright for "add to cart". Lighthouse can't measure it, so we also limit its blocking time to 200 ms |
+| INP, reaction to a click | Under 200 ms | Playwright for "add to cart". Lighthouse can't measure it, so we also limit its blocking time to 300 ms. We planned 200 ms, but React and Next.js alone need about that much (measured on 17 December 2026) |
 | Lighthouse | Speed 90, accessibility 100, good practice 95, search 100 | Pipeline |
 | JavaScript, compressed | Catalog and product 170 KB, checkout 190 KB | What the browser really loads. We set the final number after milestone 1 |
 | Photos | Under 120 KB for the largest one | Playwright |

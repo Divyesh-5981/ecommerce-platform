@@ -57,6 +57,7 @@ We broke each one on purpose. A check that was never red proves nothing.
 | We thought a failed start stops the server | Next.js printed the error and kept running. In Kubernetes, that looks like a healthy program | Stop the process ourselves |
 | "Zero findings" from a new linter | It could also mean that it checks nothing | Plant mistakes first, then believe the zero |
 | The first import rule | It missed `../catalog/parts/price`, the way around the alias | Test a rule with the paths people use to get around it |
+| A speed limit that we had only guessed | The browser may be busy for 200 ms after the first picture. On our machine we had 70 ms. In the pipeline it was 200.02 ms, on a page without any code of our own | Our machine is twice as fast as the one in the pipeline, so our number was too kind. React and Next.js alone take about 200 ms there. The limit is 300 ms now, with the measurement next to it |
 
 ### Interview angle
 
