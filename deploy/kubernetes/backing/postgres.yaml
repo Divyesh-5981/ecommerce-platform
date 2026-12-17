@@ -15,6 +15,9 @@ spec:
       containers:
         - name: postgres
           image: postgres:18.7-alpine
+          # Frees the connections of a machine that died after one minute. The default is two hours,
+          # and until then they take the place of the new copies.
+          args: [-c, tcp_keepalives_idle=30, -c, tcp_keepalives_interval=10, -c, tcp_keepalives_count=3]
           envFrom:
             - secretRef: {name: database-passwords}
           ports:
