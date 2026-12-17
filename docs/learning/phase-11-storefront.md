@@ -110,3 +110,54 @@ All guests now come from the server of the storefront. For the gateway, they loo
 - "How do you change an API that others use?" Add, never change. Expand and contract, with the delivery address as the example.
 - "How do you keep frontend types and backend in step?" Generate them from the running code, and let the pipeline compare. Then say what you had to repair first: the description was wrong.
 - "How does the rate limit know the customer behind a proxy?" Never trust a header alone. Say who may send it, and how they prove it.
+
+## 11.3 One way to talk to the backend
+
+Every request to Java goes through one function. It knows the time limits, the errors and when to try again. Pages only say `shop.product(id)`.
+
+```mermaid
+flowchart LR
+    Page --> Shop[shop.ts<br/>list of all calls]
+    Shop --> Keep[keep.ts<br/>shared answers]
+    Keep --> Client[client.ts<br/>time limit, checks, errors]
+    Client --> Repeat[repeat.ts<br/>try again?]
+    Client -->|API=real| Java
+    Client -->|API=pretend| MSW[Pretend API]
+```
+
+### Types that cannot lie
+
+- **What:** `pnpm api:update` asks the running backend for its description and makes Zod schemas from it. A schema is a type and a check in one.
+- **Why check an answer, if TypeScript knows the type?** TypeScript is gone when the program runs. Think of a parcel: the label says "mug", but only opening it shows what is inside.
+- **How do we notice a change in Java?** The pipeline makes the files again from the running backend. If one line differs, it stops.
+- **Best practice in production?** Yes. Many teams write such types by hand, and then they drift apart.
+
+### When to try again
+
+| Situation | Again? | Why |
+|---|---|---|
+| Reading, connection lost or 503 | Yes, twice | Reading changes nothing |
+| Reading, no answer in time | No | A slow backend gets slower with more questions |
+| Changing the cart | No | An old "two pieces" could arrive after a newer "three" |
+| Placing an order | Once, also after a timeout, with the same key | We do not know if it arrived. The key makes the second one harmless |
+| Too many requests (429) | Only if we wait two seconds or less | Then an honest message is better |
+
+The pauses get longer, and each has a random part. Without it, a thousand clients that failed together would come back together. This is called **backoff with jitter**. You know it from our Java services.
+
+### The pretend API
+
+It answers like Java but needs no Docker. An order there has no timer: its age decides if it is confirmed. So it also moves on after a restart. The same 33 tests run against both, see [decision 0027](../decisions/0027-one-set-of-tests-for-both-apis.md).
+
+### What went wrong
+
+| Mistake | What happened | Better |
+|---|---|---|
+| The plan said "use the cache of Next.js" | It looks at the headers too, and ours carry the address of the guest. Each guest would have had a cache of their own | Ask what the key of a cache is before you use it. [Decision 0028](../decisions/0028-our-own-store-for-shared-answers.md) |
+| The pretend search was "obviously" right | Postgres put another lamp first | Compare with the real thing, not with your idea of it |
+| A test that could not fail | Vitest sets its counters back before each test, so "was never loaded" was always true | Break the code and look at *which* test turns red |
+
+### Interview angle
+
+- "How do you test a frontend without its backend?" With a pretend one, and then say how you keep it honest. Most people forget the second half.
+- "Which requests may you repeat?" Those that change nothing, and those with an idempotency key. Then the trap: PUT is idempotent, but a late repeat can still overwrite something newer.
+- "What is in the key of your cache?" A good story: the header that would have made our cache useless.
