@@ -14,6 +14,8 @@
 
 **Proof at the end:** the smoke test and all five customer journeys pass, the same ones as in Compose. Under constant requests, a new version, a killed copy and an emptied machine cause no failed request.
 
+**Result on 17 December 2026:** all of this holds. What we found on the way is in the [learning note](../learning/phase-08-kubernetes.md).
+
 ## Not in this phase
 
 - **Monitoring in the cluster.** This machine does not have the memory for it.

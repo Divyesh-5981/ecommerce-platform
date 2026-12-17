@@ -68,6 +68,7 @@ They run against the system that Compose starts, only through its public address
 ```mermaid
 flowchart LR
     B[Build and test<br/>contracts unchanged?] --> I[Build images] --> S[Scan images] --> U[Start everything] --> K[Smoke test] --> M[Follow one order] --> E[End-to-end journeys]
+    B --> KI[Build images] --> KU[Start it in Kubernetes] --> KE[Same smoke test<br/>and journeys] --> KG[New copies, one machine less:<br/>no failed request?]
     G[Secrets in git?]
 ```
 
