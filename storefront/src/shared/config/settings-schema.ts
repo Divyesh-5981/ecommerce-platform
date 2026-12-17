@@ -1,8 +1,17 @@
 import { z } from 'zod';
 
-const settingsSchema = z.object({
+const everywhere = z.object({
   SITE_URL: z.url({ protocol: /^https?$/ }),
 });
+
+const settingsSchema = z.discriminatedUnion('API', [
+  everywhere.extend({ API: z.literal('pretend') }),
+  everywhere.extend({
+    API: z.literal('real'),
+    API_URL: z.url({ protocol: /^https?$/ }),
+    STOREFRONT_GATEWAY_KEY: z.string().min(1),
+  }),
+]);
 
 export type Settings = z.infer<typeof settingsSchema>;
 

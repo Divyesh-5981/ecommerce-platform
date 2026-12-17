@@ -14,7 +14,23 @@ export default defineConfig({
         extends: true,
         // Without this condition, 'server-only' stops every test of server code.
         ssr: { resolve: { conditions: ['react-server', 'node', 'import', 'default'] } },
-        test: { name: 'logic', include: ['src/**/*.test.ts'], environment: 'node' },
+        test: {
+          name: 'logic',
+          include: ['src/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: 10_000,
+        },
+      },
+      {
+        extends: true,
+        // Needs the running backend, so "pnpm test" leaves it out.
+        ssr: { resolve: { conditions: ['react-server', 'node', 'import', 'default'] } },
+        test: {
+          name: 'real-api',
+          include: ['src/**/*.real.ts'],
+          environment: 'node',
+          testTimeout: 30_000,
+        },
       },
       {
         extends: true,

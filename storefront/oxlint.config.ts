@@ -46,6 +46,10 @@ export default defineConfig({
     // Importing a stylesheet is meant to have an effect and no name.
     'import/no-unassigned-import': ['error', { allow: ['**/*.css', 'server-only'] }],
     'import/no-cycle': 'error',
+    // "Everything but the stock" is written as { stock: _, ...rest }.
+    'eslint/no-unused-vars': ['error', { ignoreRestSiblings: true, argsIgnorePattern: '^_' }],
+    // Our lists are short. A copy that everybody can read is worth more than the saved moment.
+    'oxc/no-map-spread': 'off',
     'react/no-danger': 'error',
     'react/rules-of-hooks': 'error',
     'react/exhaustive-deps': 'error',
@@ -61,6 +65,11 @@ export default defineConfig({
     ...onlyAllowedImports(insideOfFeature),
   },
   overrides: [
+    {
+      // A test is easier to read when its small helpers stand inside it.
+      files: ['**/*.test.ts', '**/*.test.tsx', 'src/**/testing/**'],
+      rules: { 'unicorn/consistent-function-scoping': 'off' },
+    },
     {
       files: ['src/features/**'],
       rules: onlyAllowedImports(insideOfFeature, aroundTheAlias, pages),
