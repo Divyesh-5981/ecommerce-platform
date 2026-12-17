@@ -27,6 +27,7 @@
     <module>services/payment-service</module>
     <module>services/notification-service</module>
     <module>services/api-gateway</module>
+    <module>tests/end-to-end</module>
   </modules>
 
   <properties>
