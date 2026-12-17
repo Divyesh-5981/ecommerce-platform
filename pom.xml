@@ -43,6 +43,11 @@
     <springdoc.version>3.3.0</springdoc.version>
     <testcontainers-redis.version>3.0.1</testcontainers-redis.version>
     <wiremock.version>3.13.3</wiremock.version>
+
+    <!-- Security fixes that Spring Boot 4.2.0 does not have yet. Remove them with its next version. -->
+    <lz4-java.version>1.11.4</lz4-java.version>
+    <snappy-java.version>1.1.10.12</snappy-java.version>
+    <tomcat.version>11.0.30</tomcat.version>
   </properties>
 
   <dependencyManagement>
@@ -80,6 +85,11 @@
         <version>${archunit.version}</version>
       </dependency>
       <dependency>
+        <groupId>at.yawk.lz4</groupId>
+        <artifactId>lz4-java</artifactId>
+        <version>${lz4-java.version}</version>
+      </dependency>
+      <dependency>
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
@@ -93,6 +103,11 @@
         <groupId>io.github.resilience4j</groupId>
         <artifactId>resilience4j-micrometer</artifactId>
         <version>${resilience4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.xerial.snappy</groupId>
+        <artifactId>snappy-java</artifactId>
+        <version>${snappy-java.version}</version>
       </dependency>
       <dependency>
         <groupId>org.wiremock</groupId>
