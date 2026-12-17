@@ -164,7 +164,7 @@ A feature offers one `index.ts`. Others may import only that file, and `shared` 
 
 | Data | Home | Reason |
 |---|---|---|
-| Products, categories | Server, cached for 60 seconds | The same for everyone |
+| Products, categories | Server, cached for 60 seconds in our own store ([0028](../decisions/0028-our-own-store-for-shared-answers.md)) | The same for everyone |
 | Availability | Server, cached for 10 seconds | May be a little old. Inventory decides at the end anyway |
 | Filters, search, page number | The address | Can be shared, and the back button works |
 | Cart | Java backend, with a copy in the browser | Several parts of the page show it. It changes before the answer arrives, and goes back if the answer is bad |
@@ -176,7 +176,7 @@ There is no global store.
 ### Talking to the API
 
 1. Orval makes types and schemas from the files in `openapi/`. The pipeline fails if those files differ from the real backend.
-2. One client does it all: a time limit for each call, the trace id, and one error type with our codes.
+2. One client does it all: a time limit for each call, and one error type with our codes. It shows the trace id that Java sends with an error. It never sends its own, because the gateway ignores ids from outside.
 3. **It repeats only what is safe.** Reading is repeated twice. Placing an order is repeated only with the same `Idempotency-Key`. With 429, it waits as long as `Retry-After` says.
 4. **We never calculate with money.** Java sends the amounts, and we only format them. The total goes back to Order exactly as we got it.
 

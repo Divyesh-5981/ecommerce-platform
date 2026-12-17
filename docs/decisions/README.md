@@ -30,3 +30,5 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0024](0024-product-search-in-postgres.md) | Product search in Postgres | Accepted |
 | [0025](0025-guest-address-with-a-key.md) | The storefront names its guests, and proves who it is | Accepted |
 | [0026](0026-delivery-address-is-optional-first.md) | The delivery address is optional first | Accepted |
+| [0027](0027-one-set-of-tests-for-both-apis.md) | One set of tests for the real and the pretend API | Accepted |
+| [0028](0028-our-own-store-for-shared-answers.md) | Our own store for answers that all guests share | Accepted |
