@@ -3,13 +3,13 @@ package io.github.divyesh5981.journey;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import io.github.divyesh5981.journey.support.Compose;
 import io.github.divyesh5981.journey.support.Customer;
 import io.github.divyesh5981.journey.support.Customer.CartItem;
 import io.github.divyesh5981.journey.support.Customer.Order;
 import io.github.divyesh5981.journey.support.Inbox;
 import io.github.divyesh5981.journey.support.Inbox.Address;
 import io.github.divyesh5981.journey.support.Inbox.Email;
+import io.github.divyesh5981.journey.support.LocalSystem;
 import io.github.divyesh5981.journey.support.ShopOwner;
 import io.github.divyesh5981.journey.support.ShopOwner.Stock;
 import java.util.List;
@@ -74,12 +74,12 @@ class OrderJourney {
     UUID lamp = owner.sells("A patient lamp", "10.00", 1);
     alice.putsIntoCart(lamp, 1);
     Order order;
-    Compose.stop("payment-service");
+    LocalSystem.stop("payment-service");
     try {
       order = alice.orders("10.00", Customer.GOOD_CARD);
       alice.waitsFor(order, "STOCK_RESERVED");
     } finally {
-      Compose.start("payment-service");
+      LocalSystem.start("payment-service");
     }
 
     alice.waitsFor(order, "CONFIRMED");

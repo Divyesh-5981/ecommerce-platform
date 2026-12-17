@@ -15,6 +15,7 @@ final class Settings {
   static final String SHOP = or("SHOP_URL", "http://127.0.0.1:8000");
   static final String LOGIN = or("LOGIN_URL", "http://localhost:8180/realms/shop");
   static final String MAILBOX = or("MAILBOX_URL", "http://127.0.0.1:8025");
+  static final boolean IN_KUBERNETES = "kubernetes".equals(or("SHOP_RUNS_IN", "compose"));
 
   private Settings() {}
 
