@@ -155,6 +155,7 @@ It answers like Java but needs no Docker. An order there has no timer: its age d
 | The plan said "use the cache of Next.js" | It looks at the headers too, and ours carry the address of the guest. Each guest would have had a cache of their own | Ask what the key of a cache is before you use it. [Decision 0028](../decisions/0028-our-own-store-for-shared-answers.md) |
 | The pretend search was "obviously" right | Postgres put another lamp first | Compare with the real thing, not with your idea of it |
 | A test that could not fail | Vitest sets its counters back before each test, so "was never loaded" was always true | Break the code and look at *which* test turns red |
+| A stand-in for fetch that let go of the request | Node links the signal of a `Request` to ours only weakly. Nobody held the request, so on Linux it was collected and never heard the timeout. The test hung every time there, never on Windows | A test double must behave like the real thing, also in what it keeps alive. Reproduce on the system that fails before you change anything |
 
 ### Interview angle
 

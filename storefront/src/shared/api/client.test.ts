@@ -93,15 +93,21 @@ describe('failures', () => {
   });
 
   test('stops waiting for a backend that never answers', async () => {
-    const send: Send = ({ signal }) =>
-      new Promise((_, reject) => {
-        signal.addEventListener('abort', () => reject(signal.reason));
+    // Like fetch, hold the request until it settles. Node links its signal to ours only weakly,
+    // so a request that nobody holds can be collected and then never hears the timeout.
+    const waiting: Request[] = [];
+    const send: Send = (request) => {
+      waiting.push(request);
+      return new Promise((_, reject) => {
+        request.signal.addEventListener('abort', () => reject(request.signal.reason));
       });
+    };
     const call = createClient({ send, url: 'http://shop.test', gatewayKey: '' });
 
     await expect(call({ path: '/x', answer, timeoutMs: 20 })).rejects.toMatchObject({
       code: 'TIMED_OUT',
     });
+    expect(waiting).toHaveLength(1);
   });
 
   test('does not hide our own mistakes', async () => {
