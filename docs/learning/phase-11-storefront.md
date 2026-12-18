@@ -214,3 +214,57 @@ Playwright takes a picture of the page and compares it with a saved one, pixel b
 - "How do you do dark mode?" Tokens with `light-dark()`, the choice in a cookie, the server writes it. Then explain why not local storage: the flash, and the security policy.
 - "How do you make animation accessible?" One switch for reduced motion that every movement uses, and only properties that do not cause layout.
 - "Why are your screenshot tests not flaky?" One Docker image, everywhere. Most flaky screenshot tests are different fonts, not different code.
+
+## 11.5 The catalog
+
+Home, categories, search, sorting, a price range and pages. Everything works without JavaScript.
+
+```mermaid
+flowchart LR
+    Address["/c/books?sort=price-low&min=15"] --> Read[readFilter<br/>Zod, never fails]
+    Read --> Ask[questionFor<br/>pages from 0, sort]
+    Ask --> Shop[shop.products<br/>kept 60 s]
+    Shop --> HTML[Whole page as HTML]
+    HTML --> Form[GET form] --> Address
+```
+
+### The address holds the filter
+
+- **What:** sort, price and page live in the address, such as `/c/books?sort=price-low&min=15`. The form sends GET, so the browser writes the address itself.
+- **Why:** a link can be shared, the back button works, and no JavaScript is needed.
+- **Reading never fails.** A link with `sort=cheapest` or `page=-3` still opens the page. The wrong value is left out, and a range typed the wrong way round is turned around.
+- **Writing leaves out what is the same as nothing,** so each filter has exactly one address. That helps the cache and search engines.
+- **Best practice in production?** Yes. Large shops do the same, often with more filters.
+
+### Whole pages, not streamed
+
+We first had a skeleton while products load. Then the tests without JavaScript failed: the products came, but hidden, and only a script could show them. See [decision 0033](../decisions/0033-catalog-pages-arrive-whole.md).
+
+### Not found must say 404
+
+A category that does not exist answers with status 404, not only with the words. A search engine reads the status, not the text. A test checks it for a category, a product and an id that is not a UUID.
+
+### Small things that cost JavaScript
+
+| Found | Cost | What we did |
+|---|---|---|
+| `cn()` in a client component | tailwind-merge, about 8 KB, in every page | Joined two class lists with a template string |
+| The Base UI button for a plain submit | Base UI's event code in every list | A native `<button>` with the same look |
+| lucide-react 1.x icons | Its icon marks itself as client code, because of a context for defaults. Every icon brings lucide's runtime | Kept for now. If a page gets tight, our own server icon is the fix |
+| Prefetching | Next.js loads the code of linked routes, so the home page pays for the category page too | Our size test counts it, because a phone downloads it |
+
+### What went wrong
+
+| Mistake | What happened | Better |
+|---|---|---|
+| A skeleton with `loading.tsx` | Without JavaScript the products stayed hidden, and "not found" answered 200 | Test without JavaScript early. Streaming has a price |
+| Tests talked to a development server | A `next dev` ran on port 3000, and Playwright reused it | The tests and Lighthouse use port 4310 |
+| Port 3100 for the tests | Loki in compose uses it. Stopping "whatever listens on 3100" also stopped Docker | Check the ports of compose.yaml. Stop a process only after reading its command line |
+| A label around a `<select>` | Its name became "Sort Name", with the chosen option | A separate `<label for>` |
+| The browser's own 404 message | Our "no errors in the browser" check failed on pages that must be 404 | A test names the errors it expects, and only those |
+
+### Interview angle
+
+- "How do filters work without JavaScript?" A GET form, and the address is the state. Then explain reading that never fails and writing with one address per filter.
+- "When do you not stream?" When the page is useless without the slow part, and when the status code matters. Then the opposite case: availability on the product page.
+- "How do you keep JavaScript small with server components?" Know which components are client code. A helper or an icon library can make a server component pull code into the browser.

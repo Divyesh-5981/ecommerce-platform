@@ -282,7 +282,7 @@ The live order is the best one for interviews. It makes the hardest part of the 
 | Catalog is down | The cart shows names we know and says that prices are missing | End-to-end |
 | Session ended in the middle | Log in, then back to the same step with the same address | End-to-end |
 | 429 | A calm message, and it continues by itself | Unit |
-| Slow, offline | Skeleton after 200 ms, then a banner. Nothing typed is lost | End-to-end |
+| Slow, offline | Catalog pages arrive whole ([0033](../decisions/0033-catalog-pages-arrive-whole.md)). Parts that may come later, such as availability, show a skeleton. Then a banner. Nothing typed is lost | End-to-end |
 | One part of the page breaks | Only that part shows an error and "try again" | Unit |
 | 200 letters in a name, no photo, yen, Kuwaiti dinar (three decimals) | Still looks right | Screenshots |
 | Two currencies in the cart | Two totals, and an explanation why ordering is not possible | Unit |
@@ -298,7 +298,7 @@ Every milestone ends with: lint, types, unit and end-to-end tests green, a pull 
 | 3 | **API layer.** Generated types, client, errors, pretend API | Both the real and the pretend API pass the same tests |
 | 4 | **Design system.** Tokens, components, motion, one page that shows all of it | Works in light, dark, on 320 pixels and by keyboard. Screenshots are saved |
 | 5 | **Catalog.** Home, category, search, filters | Browse, search and filter work, also without JavaScript. Size and speed are within budget |
-| 6 | **Product page.** Gallery, availability, photo transition, data for search engines | Google's test for product data finds no error |
+| 6 | **Product page.** Photos, gallery, availability, photo transition, data for search engines | Google's test for product data finds no error |
 | 7 | **Login.** Session, refresh, logout, sign-up | Tests for expired, stolen and changed cookies pass. No token reaches the browser |
 | 8 | **Cart.** Guest cart, merging, drawer, undo after errors | All cart cases from the table pass |
 | 9 | **Checkout and live order** | All checkout cases pass, also against the real backend with Payment stopped |
