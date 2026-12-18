@@ -15,4 +15,6 @@
 
 **The price:** when Java is slow, the customer waits on the old page, with the browser's own loading sign, instead of seeing a skeleton. If that happens often, a skeleton for navigation with JavaScript is possible without breaking the page for everyone else.
 
-**When we look again:** when a page has a slow part that is not needed for the first view. The product page will have one: availability. Streaming is right there, because the page is complete without it.
+**When we look again:** when a page has a slow part that is not needed for the first view.
+
+**Update, milestone 6:** we first meant to stream the stock on the product page. We did not. Without JavaScript the stock would never appear, and Google wants product data in the first HTML. The page asks for the product and the stock at the same time, and waits at most 1.5 seconds for the stock. Inventory keeps its answer for 10 seconds, so the wait is usually tiny. When Inventory is slow or down, the page says that the stock cannot be checked.

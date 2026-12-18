@@ -16,6 +16,8 @@ const PRODUCT_SECONDS = 60;
 const AVAILABILITY_SECONDS = 10;
 /** The gateway gives up after 5 seconds. Its answer is better than our own "too slow". */
 const ORDER_TIMEOUT_MS = 6_000;
+/** A product page waits for the stock. Without a stock line it is still useful, slow it is not. */
+const AVAILABILITY_TIMEOUT_MS = 1_500;
 
 const nothing = z.undefined();
 
@@ -47,6 +49,7 @@ export function createShop(call: Client) {
         query: { ids },
         answer: z.array(AvailabilityResponse),
         guestAddress,
+        timeoutMs: AVAILABILITY_TIMEOUT_MS,
       }),
     ),
 

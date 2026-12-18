@@ -25,7 +25,7 @@ test('a script that somebody injects does not run', async ({ browser, baseURL })
     document.body.append(review);
   });
 
-  await expect(page.locator('img')).toHaveJSProperty('complete', true);
+  await expect(page.locator('img[src="data:,"]')).toHaveJSProperty('complete', true);
   expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
   await page.close();
 });

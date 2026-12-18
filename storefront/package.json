@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/photos.mjs && next dev",
+    "build": "node scripts/photos.mjs && next build",
     "start": "next start",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
@@ -51,6 +51,7 @@
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "playwright": "1.65.2",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.2",
