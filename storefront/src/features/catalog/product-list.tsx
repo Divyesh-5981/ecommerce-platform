@@ -29,7 +29,7 @@ export async function ProductList({ path, filter, category }: Props) {
         <>
           <output className="text-muted">{countText(found.totalItems, filter.q)}</output>
           {found.items.length > 0 ? (
-            <ProductGrid products={found.items} level={2} />
+            <ProductGrid products={found.items} level={2} onFirstScreen />
           ) : (
             <Empty path={path} filter={filter} pages={found.totalPages} />
           )}
