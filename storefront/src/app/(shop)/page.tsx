@@ -31,7 +31,7 @@ export default async function HomePage() {
         <h2 id="newest" className="text-2xl font-semibold">
           New on the shelf
         </h2>
-        <ProductGrid products={newest.flatMap((page) => page.items)} />
+        <ProductGrid products={newest.flatMap((page) => page.items)} level={3} />
       </section>
     </main>
   );
