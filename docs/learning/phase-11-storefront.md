@@ -268,3 +268,86 @@ A category that does not exist answers with status 404, not only with the words.
 - "How do filters work without JavaScript?" A GET form, and the address is the state. Then explain reading that never fails and writing with one address per filter.
 - "When do you not stream?" When the page is useless without the slow part, and when the status code matters. Then the opposite case: availability on the product page.
 - "How do you keep JavaScript small with server components?" Know which components are client code. A helper or an icon library can make a server component pull code into the browser.
+
+## 11.6 The product page
+
+Photos, a gallery, the stock, the photo that grows from the list into the page, and data for Google.
+
+```mermaid
+flowchart LR
+    Page[Product page] -->|at the same time| Product[shop.product<br/>kept 60 s]
+    Page -->|at the same time, at most 1.5 s| Stock[shop.availability<br/>kept 10 s]
+    Product --> HTML
+    Stock -->|or "cannot be checked"| HTML[Whole page<br/>with JSON-LD]
+```
+
+### Photos
+
+- **What:** one master photo per product, named by its SKU. The build makes 320, 640, 800 and 960 pixel wide WebP files of the whole photo and of a close-up. See [decision 0034](../decisions/0034-photos-made-when-we-build.md).
+- **How `next/image` finds them:** a custom loader. Next.js asks it for a width, and it answers with the address of the file we made. `deviceSizes` and `imageSizes` in `next.config.ts` list only our widths, so every address in `srcset` exists.
+- **`sizes`:** tells the browser how wide the photo will be on screen, before the CSS has loaded. A card in a two-column grid on a phone is half the screen, so the phone takes the 320 or 640 file, not the 960 one.
+- **`preload` and `fetchPriority`:** only the first two cards of a list and the large photo of a product. Those are what the customer sees first, so they decide LCP (Largest Contentful Paint: when the biggest thing on screen is drawn). The close-up and the small photos get `fetchPriority="low"`, so they do not share the line with the first photo.
+- **How we got LCP from 3.0 to 2.3 seconds:** Lighthouse showed the close-up and both small photos loading at "High" priority next to the large one, and a phone 665 pixels wide getting the 960 file. We held back the others, added an 800 width, and started the quality at 64 instead of 72. Zoomed in, nobody sees the difference, and the files are 10% smaller.
+- **A budget the build enforces:** the script tries lower qualities, then a light blur. A photo that still does not fit stops the build. Snow in trees and old maps never fit, so we chose calmer photos.
+- **Best practice in production?** Sizes made ahead of time are common. The shortcut is where the photos live: a real shop keeps them in object storage, and Catalog returns their addresses.
+
+### Choosing photos honestly
+
+- Only CC0 files, the license is checked once more when each photo is fetched.
+- Every chosen photo was looked at. No faces, because a person in a photo has rights too. No logo as the subject, because a logo is a trademark even when the photo is free.
+- The record of each source stays in `photo-sources.json`, though CC0 asks for no credit.
+
+### A gallery without JavaScript
+
+| Need | How |
+|---|---|
+| Swipe | CSS scroll snap: `snap-x snap-mandatory` on the row, `snap-center` on each photo |
+| Arrow keys | The row takes the focus (`tabIndex={0}`) and the browser scrolls it |
+| Choose a photo | Each small photo is a link to `#photo-detail`, the id of the large one |
+| Zoom | The browser's own pinch zoom |
+
+The spring when you let go of a drag needs Motion. Motion 15 is too young for our rule of 7 days until 22 December, and it is the only part that needs JavaScript.
+
+### The stock
+
+- **What:** "In stock", "Only a few left" or "Sold out", with an icon and words, never color alone.
+- **Why not streamed:** see the update in [decision 0033](../decisions/0033-catalog-pages-arrive-whole.md). Without JavaScript a streamed part never appears, and Google wants product data in the first HTML.
+- **Why it cannot make the page slow:** both questions go out at once with `Promise.all`, and the stock gets 1.5 seconds. Any failure becomes "The stock cannot be checked right now."
+
+### The photo that grows
+
+- React 19.3 has `<ViewTransition>`. Two elements with the same `name` on the old and the new page are morphed by the browser.
+- The card and the product page both use `photo-<product id>`. One name may exist only once on a page, and a product is on a page only once.
+- Timing comes from our tokens: `--duration-big` times `--motion`, which is 0 for people who asked for less motion.
+- Browsers without view transitions simply show the new page. Back and forward do not animate.
+
+### Data for search engines
+
+- A `<script type="application/ld+json">` with a schema.org `Product` and `Offer`. Google's merchant listing requires name, image, price and currency. Availability is recommended.
+- We say nothing about brand, ratings or shipping, because we have no such data. Inventing it breaks Google's rules.
+- **A trap:** JSON inside a script tag ends at the first `</script>`, even inside a string. A product name could close the tag and start a script. `asScriptText` writes every `<` as `\u003c`, and a test checks it.
+- The browser never runs JSON-LD, so the security policy does not block it and it needs no nonce.
+
+### What went wrong
+
+| Mistake | What happened | Better |
+|---|---|---|
+| Openverse without a key | 10 searches a day, used up after the first test | Read the limits before the first loop. A key is an account, so ask first |
+| Two jobs against Wikimedia at once | Status 429, too many requests | One job at a time, and wait as long as `retry-after` says |
+| "maxlag" read as "nothing found" | 25 products got no candidates | An answer with an `error` field is not an empty answer |
+| `next/image` in a browser test | `process is not defined` | Keep the plain placeholder in its own file and test that |
+| A situation cookie named "constructor" | The lookup would find a key of `Object` and crash | `Object.hasOwn` before reading a key that came from outside |
+| Inventory-down test used the mug | Another test had just kept the mug's stock for 10 seconds, so the phone run saw "In stock" | A test that changes the backend uses a product no other test opens |
+| Photos deleted, list not updated | The page asked for files that did not exist: 404 | A unit test checks that every listed SKU has a master |
+| A security test looked for "the" image | With product photos there were many images | Point the locator at the exact element |
+
+### Proof
+
+- Schema Markup Validator: 0 errors, 0 warnings for the product data. Google's Rich Results Test needs a Google sign-in, so the owner runs it.
+- A click from a card starts a view transition (`document.startViewTransition` was called once).
+
+### Interview angle
+
+- "How do you serve images cheaply?" Sizes made ahead of time, `srcset` with `sizes`, preload only what is seen first, a budget per photo. Then the limit of Vercel's free optimizer.
+- "Why not stream the stock?" No JavaScript and Google's first-HTML rule. Then the safety net: parallel requests and a short time limit.
+- "What is dangerous about JSON-LD?" Closing the script tag from inside a string. Then the fix.
