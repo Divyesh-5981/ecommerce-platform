@@ -155,9 +155,62 @@ It answers like Java but needs no Docker. An order there has no timer: its age d
 | The plan said "use the cache of Next.js" | It looks at the headers too, and ours carry the address of the guest. Each guest would have had a cache of their own | Ask what the key of a cache is before you use it. [Decision 0028](../decisions/0028-our-own-store-for-shared-answers.md) |
 | The pretend search was "obviously" right | Postgres put another lamp first | Compare with the real thing, not with your idea of it |
 | A test that could not fail | Vitest sets its counters back before each test, so "was never loaded" was always true | Break the code and look at *which* test turns red |
+| A stand-in for fetch that let go of the request | Node links the signal of a `Request` to ours only weakly. Nobody held the request, so on Linux it was collected and never heard the timeout. The test hung every time there, never on Windows | A test double must behave like the real thing, also in what it keeps alive. Reproduce on the system that fails before you change anything |
 
 ### Interview angle
 
 - "How do you test a frontend without its backend?" With a pretend one, and then say how you keep it honest. Most people forget the second half.
 - "Which requests may you repeat?" Those that change nothing, and those with an idempotency key. Then the trap: PUT is idempotent, but a late repeat can still overwrite something newer.
 - "What is in the key of your cache?" A good story: the header that would have made our cache useless.
+
+## 11.4 The design system
+
+A design system is the set of parts that every page is made of: colors, type, buttons, fields, motion. The page `/design` shows all of them at once. Search engines do not see it (`noindex`).
+
+### One file for every look
+
+- **What:** `src/shared/design/globals.css` holds every color, font, corner and timing. A token is a named value, such as `--color-action`.
+- **Light and dark in one line:** `--color-ink: light-dark(#171b34, #eef0fa)`. The browser takes the first value in light mode and the second in dark mode. Which mode is decided by `color-scheme`.
+- **Only our colors:** `--color-*: initial` removes all colors of Tailwind. If someone writes `bg-blue-500`, nothing happens, and the review shows it.
+- **Best practice in production?** Yes. Large teams go further and make the tokens from a design tool. For one person, one CSS file is enough.
+
+### Components we own
+
+shadcn/ui is not a package. Its tool copies the code into our folder, and from then on it is ours. Underneath is Base UI, which knows the hard rules: where focus goes, which keys work, what a screen reader says. We changed the look and the sizes, see [decision 0029](../decisions/0029-components-copied-and-made-ours.md).
+
+The setup tool also added packages. We read the list before keeping it, and removed two.
+
+### Light or dark
+
+| Step | What happens |
+|---|---|
+| First visit | No cookie. The page follows the device |
+| Click on "Dark" | The form sends `theme=dark` to a server action. It sets a cookie for one year |
+| Next request | The server reads the cookie and writes `data-theme="dark"` on `<html>` |
+
+The page never flashes white first, and the switch works without JavaScript. See [decision 0031](../decisions/0031-colors-chosen-on-the-server.md).
+
+### Motion that can be switched off
+
+One variable, `--motion`, is 1 normally and 0 with reduced motion. The drawer moves `calc(100% * var(--motion))` to the side. With 0 that is no distance, so only the fade is left. Leaving takes 200 ms, arriving 320 ms: people wait for things to come, not to go.
+
+Only `opacity`, `translate`, `scale` and `rotate` move. The browser can change those without measuring the page again, so they stay smooth on a cheap phone.
+
+### Screenshots as a test
+
+Playwright takes a picture of the page and compares it with a saved one, pixel by pixel. Fonts are drawn differently on Windows and Linux, so the pictures are made in one Docker image only, see [decision 0032](../decisions/0032-screenshots-in-one-linux-image.md).
+
+### What went wrong
+
+| Mistake | What happened | Better |
+|---|---|---|
+| Trusting the setup tool | It added `cn`, a package before 1.0, and tw-animate-css, which was too young | Read the diff of a generator like the code of a colleague |
+| A name on a plain `div` | axe said an `aria-label` is not allowed there. A `div` has no role, so it cannot have a name | Use an element with a meaning. For "loading", that is `<output>`, which screen readers announce |
+| An old server answered the tests | I had started the shop by hand earlier. Playwright reused it, so it tested the old code | Know which server your tests talk to. Stop what you started |
+| Counting characters in a price | `KWD 12.345` has a non-breaking space, not a normal one | Compare with what `Intl` really writes, and write `\u00a0` in the test |
+
+### Interview angle
+
+- "How do you do dark mode?" Tokens with `light-dark()`, the choice in a cookie, the server writes it. Then explain why not local storage: the flash, and the security policy.
+- "How do you make animation accessible?" One switch for reduced motion that every movement uses, and only properties that do not cause layout.
+- "Why are your screenshot tests not flaky?" One Docker image, everywhere. Most flaky screenshot tests are different fonts, not different code.

@@ -11,9 +11,13 @@ export default defineConfig({
   retries: 0,
   reporter: isPipeline ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: address, trace: 'retain-on-failure' },
+  // Fonts look a little different on every system, so screenshots are compared only in Linux.
+  // "pnpm visual" runs them in the same Docker image as the pipeline.
+  snapshotPathTemplate: '{testDir}/screenshots/{arg}{ext}',
   projects: [
-    { name: 'desktop', use: devices['Desktop Chrome'] },
-    { name: 'phone', use: devices['Pixel 7'] },
+    { name: 'desktop', use: devices['Desktop Chrome'], testIgnore: '*.visual.ts' },
+    { name: 'phone', use: devices['Pixel 7'], testIgnore: '*.visual.ts' },
+    { name: 'visual', use: devices['Desktop Chrome'], testMatch: '*.visual.ts' },
   ],
   webServer: {
     command: 'pnpm start',

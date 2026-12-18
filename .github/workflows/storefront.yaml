@@ -61,3 +61,28 @@ jobs:
             storefront/playwright-report/
             storefront/.lighthouseci/reports/
           retention-days: 7
+
+  looks:
+    needs: check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    # The same image as "pnpm visual" on a laptop, so screenshots match pixel for pixel.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/storefront
+        with:
+          browser: 'false'
+      - name: Build
+        run: pnpm build
+      - name: Compare the screenshots
+        run: pnpm exec playwright test --project visual
+      - name: Keep the differences if something changed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storefront-screenshots
+          path: storefront/test-results/
+          retention-days: 7

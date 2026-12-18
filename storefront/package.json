@@ -14,7 +14,8 @@
     "test": "vitest run --project logic --project components",
     "test:real-api": "node --env-file=../.env node_modules/vitest/vitest.mjs run --project real-api",
     "test:watch": "vitest",
-    "e2e": "playwright test",
+    "e2e": "playwright test --project desktop --project phone",
+    "visual": "bash scripts/visual.sh",
     "lighthouse": "lhci autorun",
     "api:update": "node scripts/copy-api-descriptions.ts && orval",
     "api:check": "pnpm api:update && git add --intent-to-add openapi src/shared/api/generated && git diff --exit-code -- openapi src/shared/api/generated",
@@ -22,10 +23,15 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.89.0",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "tailwind-merge": "3.7.3",
     "zod": "4.6.7"
   },
   "devDependencies": {

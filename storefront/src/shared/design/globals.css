@@ -1,1 +1,113 @@
 @import 'tailwindcss';
+
+/*
+ * Every color, font, corner and timing of the shop lives in this file. Nothing else invents one.
+ * light-dark() picks the first value in light mode and the second in dark mode.
+ */
+
+:root {
+  /* With nothing chosen, the shop follows the device. */
+  color-scheme: light dark;
+  /* 1 means things move, 0 means they only fade. */
+  --motion: 1;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+  }
+}
+
+@theme {
+  /* Only our colors. A class such as bg-blue-500 does not exist. */
+  --color-*: initial;
+  --color-page: light-dark(#eef1f4, #10132a);
+  --color-surface: light-dark(#ffffff, #1a1e3c);
+  --color-ink: light-dark(#171b34, #eef0fa);
+  --color-muted: light-dark(#555b78, #a9afcb);
+  --color-line: light-dark(#828aa3, #686f96);
+  --color-action: light-dark(#2b35af, #aab4ff);
+  --color-on-action: light-dark(#ffffff, #10132a);
+  /* Prices and the number at the cart. Nothing else is yellow. */
+  --color-tag: #ffc22e;
+  --color-on-tag: #171b34;
+  --color-good: light-dark(#146c43, #6fd3a0);
+  --color-bad: light-dark(#b3261e, #ffb0a8);
+
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+
+  /* Feedback, small things, big things. Leaving is faster than arriving. */
+  --duration-feedback: 120ms;
+  --duration-small: 200ms;
+  --duration-big: 320ms;
+  --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+
+  --animate-swing: swing var(--duration-big) var(--ease-arrive);
+
+  @keyframes swing {
+    30% {
+      rotate: calc(-12deg * var(--motion));
+    }
+    65% {
+      rotate: calc(6deg * var(--motion));
+    }
+  }
+}
+
+/* A panel that slides in from the side. With reduced motion, it only fades. */
+@utility slide-from-end {
+  transition-property: opacity, translate;
+  transition-duration: var(--duration-big);
+  transition-timing-function: var(--ease-arrive);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    translate: calc(100% * var(--motion)) 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-small);
+    transition-timing-function: var(--ease-leave);
+  }
+}
+
+@utility fade {
+  transition: opacity var(--duration-small) var(--ease-arrive);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading text-balance;
+  }
+
+  /* One focus ring for everything that can have focus, also links. */
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}

@@ -70,7 +70,7 @@ All of them add something. Nothing that exists changes its meaning.
 | Language | TypeScript 7.0.2, strict, `noUncheckedIndexedAccess` | Stable since July. Next.js runs it through its command line | 6: the fallback if milestone 1 finds a problem |
 | Styles | Tailwind CSS 4.3.5 | Required. Design tokens are plain CSS variables | None |
 | Components | shadcn/ui 4.24.1 on Base UI 1.9.0 | Required. Base UI is its default since July and has eight maintainers. It brings drawer and toast, so we save two packages | Radix: still fine, but no longer the default. Vaul: no release for two years |
-| Animation | Motion 15.0.3 | Required. 15.0.3 repairs a bug where closed drawers stay in the page | 15.0.2: has that bug |
+| Animation | CSS now, Motion 15.0.3 from milestone 6 | Required. 15.0.3 repairs a bug where closed drawers stay in the page. It is too young until 22 December, see [0030](../decisions/0030-motion-in-css-first.md) | 15.0.2: has that bug. tw-animate-css: we need two effects and write them |
 | API types | Orval 8.52.0 | Makes types and Zod schemas from the API description. Developed on TypeScript 7 itself | openapi-typescript: does not work with TypeScript 7, last release 308 days ago. Hey API: crash with TypeScript 7 reported |
 | Checks of outside data | Zod 4.6.7 | One tool for answers, forms, addresses and settings | Valibot: smaller, but Orval and the examples use Zod |
 | Server data in the browser | TanStack Query 5.108.7 | Only for the cart and for watching an order | SWR: less help with undoing a failed change. Redux, Zustand: we have no large state in the browser |
