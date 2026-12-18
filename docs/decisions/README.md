@@ -32,3 +32,7 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0026](0026-delivery-address-is-optional-first.md) | The delivery address is optional first | Accepted |
 | [0027](0027-one-set-of-tests-for-both-apis.md) | One set of tests for the real and the pretend API | Accepted |
 | [0028](0028-our-own-store-for-shared-answers.md) | Our own store for answers that all guests share | Accepted |
+| [0029](0029-components-copied-and-made-ours.md) | Components are copied in and made ours | Accepted |
+| [0030](0030-motion-in-css-first.md) | Motion in CSS first, the Motion library later | Accepted |
+| [0031](0031-colors-chosen-on-the-server.md) | Light or dark is chosen on the server | Accepted |
+| [0032](0032-screenshots-in-one-linux-image.md) | Screenshots are compared in one Linux image | Accepted |
