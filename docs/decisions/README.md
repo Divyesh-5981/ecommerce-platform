@@ -36,3 +36,4 @@ One short record per important choice. We do not rewrite old records. If we chan
 | [0030](0030-motion-in-css-first.md) | Motion in CSS first, the Motion library later | Accepted |
 | [0031](0031-colors-chosen-on-the-server.md) | Light or dark is chosen on the server | Accepted |
 | [0032](0032-screenshots-in-one-linux-image.md) | Screenshots are compared in one Linux image | Accepted |
+| [0033](0033-catalog-pages-arrive-whole.md) | Catalog pages arrive whole, without streaming | Accepted |

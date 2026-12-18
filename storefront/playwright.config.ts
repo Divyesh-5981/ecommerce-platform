@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const isPipeline = Boolean(process.env['CI']);
-const address = 'http://localhost:3000';
+// Not 3000, so the tests never talk to a development server, and not a port of compose.yaml.
+const port = 4310;
+const address = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -20,7 +22,7 @@ export default defineConfig({
     { name: 'visual', use: devices['Desktop Chrome'], testMatch: '*.visual.ts' },
   ],
   webServer: {
-    command: 'pnpm start',
+    command: `pnpm start --port ${port}`,
     url: address,
     reuseExistingServer: !isPipeline,
   },
