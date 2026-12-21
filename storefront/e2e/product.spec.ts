@@ -43,7 +43,8 @@ test('a product shows its photos, price, stock and data for search engines', asy
   const data = await productData(page);
   expect(data.name).toBe('Knots You Will Use');
   expect(data.offers.availability).toBeDefined();
-  expect((await request.get(data.image[0] ?? '')).ok()).toBe(true);
+  // The address uses SITE_URL. The test server runs elsewhere, so we ask it for the same path.
+  expect((await request.get(new URL(data.image[0] ?? '').pathname)).ok()).toBe(true);
 
   await expectAccessible();
 });
