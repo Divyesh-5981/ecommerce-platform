@@ -13,6 +13,9 @@ RUN --mount=type=cache,target=/root/.m2 \
     && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
 FROM eclipse-temurin:25.0.5.1_2-jre-noble
+# Ubuntu often fixes a package before the base image is built again. The image scan fails on any
+# fix we do not have, so we take Ubuntu's updates here.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home app
 WORKDIR /application
 COPY --from=build /workspace/extracted/dependencies/ ./
