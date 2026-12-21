@@ -7,3 +7,5 @@ test-results/
 playwright-report/
 .lighthouseci/
 .vercel/
+# Made from photo-masters by scripts/photos.mjs
+public/photos/

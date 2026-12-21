@@ -22,6 +22,8 @@ test('from the home page to a category and a product', async ({ page, expectAcce
 
   await page.getByRole('link', { name: 'Knots You Will Use' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Knots You Will Use');
+  // After a click, Next.js may send the title a moment after the page.
+  await expect(page).toHaveTitle(/Knots You Will Use/);
   await expectAccessible();
 });
 

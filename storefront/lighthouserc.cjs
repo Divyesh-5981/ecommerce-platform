@@ -36,6 +36,8 @@ module.exports = {
         'http://localhost:4310/',
         'http://localhost:4310/c/books',
         'http://localhost:4310/search?q=lamp',
+        // Knots You Will Use. The pretend API gives the example products fixed ids.
+        'http://localhost:4310/products/0190a000-0000-7000-8000-000000000010',
       ],
       numberOfRuns: 5,
       // The default only calculates a slow phone, and ignores the time that our server needs.

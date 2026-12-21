@@ -111,3 +111,9 @@
     outline-offset: 2px;
   }
 }
+
+/* The photo that grows from the list into the product page. Without --motion it simply appears. */
+::view-transition-group(*) {
+  animation-duration: calc(var(--duration-big) * var(--motion));
+  animation-timing-function: var(--ease-arrive);
+}
