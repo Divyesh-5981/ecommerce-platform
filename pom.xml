@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.2.0</version>
+    <version>4.2.1</version>
     <relativePath/>
   </parent>
 
@@ -41,13 +41,13 @@
     <pmd.version>7.30.0</pmd.version>
     <resilience4j.version>2.4.0</resilience4j.version>
     <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
-    <spring-cloud.version>2026.0.0</spring-cloud.version>
+    <spring-cloud.version>2026.0.1</spring-cloud.version>
     <springdoc.version>3.3.0</springdoc.version>
     <testcontainers-redis.version>3.0.1</testcontainers-redis.version>
     <wiremock.version>3.13.3</wiremock.version>
 
     <!-- Security fixes that Spring Boot 4.2.0 does not have yet. Remove them with its next version. -->
-    <lz4-java.version>1.11.4</lz4-java.version>
+    <lz4-java.version>1.16.0</lz4-java.version>
     <snappy-java.version>1.1.10.12</snappy-java.version>
     <tomcat.version>11.0.30</tomcat.version>
   </properties>
