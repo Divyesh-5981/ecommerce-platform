@@ -131,7 +131,7 @@ services:
       retries: 10
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.3
+    image: quay.io/keycloak/keycloak:26.8.4-2
     restart: unless-stopped
     # LEARNING SHORTCUT: development mode, no HTTPS and no database. Every new container starts from
     # the realm file.
