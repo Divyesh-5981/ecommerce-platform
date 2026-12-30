@@ -388,7 +388,7 @@ services:
 
   grafana:
     <<: *monitoring
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?copy the new lines of .env.example to .env}
       GF_USERS_DEFAULT_THEME: dark
